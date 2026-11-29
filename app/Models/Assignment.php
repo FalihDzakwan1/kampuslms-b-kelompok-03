@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\DashboardCacheService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -56,7 +57,7 @@ class Assignment extends Model
         });
 
         // [ACCPT-PERF-CACHE] Pembersihan otomatis cache dashboard saat penugasan dibuat, diubah, atau dihapus
-        static::saved(fn () => \App\Services\DashboardCacheService::clearGlobalStats());
-        static::deleted(fn () => \App\Services\DashboardCacheService::clearGlobalStats());
+        static::saved(fn () => DashboardCacheService::clearGlobalStats());
+        static::deleted(fn () => DashboardCacheService::clearGlobalStats());
     }
 }

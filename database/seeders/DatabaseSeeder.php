@@ -2,13 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use App\Models\Course;
 use App\Models\Assignment;
-use App\Models\Submission;
+use App\Models\Course;
 use App\Models\Grade;
-use Illuminate\Database\Seeder;
+use App\Models\Submission;
+use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -19,9 +19,9 @@ class DatabaseSeeder extends Seeder
         // =============================================
         $admin = User::withTrashed()->firstOrNew(['email' => 'admin@kampuslms.test']);
         $admin->forceFill([
-            'name'       => 'Admin Utama',
-            'role'       => 'admin',
-            'password'   => 'password',
+            'name' => 'Admin Utama',
+            'role' => 'admin',
+            'password' => 'password',
             'deleted_at' => null,
         ])->save();
 
@@ -33,10 +33,10 @@ class DatabaseSeeder extends Seeder
             $email = $i === 1 ? 'dosen@kampuslms.test' : "dosen$i@kampuslms.test";
             $dosen = User::withTrashed()->firstOrNew(['email' => $email]);
             $dosen->forceFill([
-                'name'       => "Dosen $i",
-                'role'       => 'dosen',
-                'nim_nip'    => "NIP00$i",
-                'password'   => 'password',
+                'name' => "Dosen $i",
+                'role' => 'dosen',
+                'nim_nip' => "NIP00$i",
+                'password' => 'password',
                 'deleted_at' => null,
             ])->save();
             $dosenList[] = $dosen;
@@ -50,10 +50,10 @@ class DatabaseSeeder extends Seeder
             $email = $i === 1 ? 'mahasiswa@kampuslms.test' : "mhs$i@kampuslms.test";
             $mhs = User::withTrashed()->firstOrNew(['email' => $email]);
             $mhs->forceFill([
-                'name'       => "Mahasiswa $i",
-                'role'       => 'mahasiswa',
-                'nim_nip'    => "NIM00$i",
-                'password'   => 'password',
+                'name' => "Mahasiswa $i",
+                'role' => 'mahasiswa',
+                'nim_nip' => "NIM00$i",
+                'password' => 'password',
                 'deleted_at' => null,
             ])->save();
             $mahasiswaList[] = $mhs;
@@ -67,11 +67,11 @@ class DatabaseSeeder extends Seeder
             $course = Course::firstOrCreate(
                 ['code' => "SI251402$i"],
                 [
-                    'name'        => "Mata Kuliah $i",
+                    'name' => "Mata Kuliah $i",
                     'description' => "Deskripsi lengkap mata kuliah $i.",
-                    'sks'         => 3,
+                    'sks' => 3,
                     'lecturer_id' => $dosenList[($i - 1) % 3]->id,
-                    'status'      => 'active',
+                    'status' => 'active',
                 ]
             );
 
@@ -81,7 +81,7 @@ class DatabaseSeeder extends Seeder
 
             if ($needed > 0) {
                 $candidateIds = array_diff(
-                    array_map(fn($m) => $m->id, $mahasiswaList),
+                    array_map(fn ($m) => $m->id, $mahasiswaList),
                     $existingStudentIds
                 );
                 shuffle($candidateIds);
@@ -106,24 +106,24 @@ class DatabaseSeeder extends Seeder
             $assignmentDefs = [
                 // Tugas 1 - Draft (tidak bisa dikumpul)
                 [
-                    'title'        => "[{$course->code}] Tugas 1 - Pendahuluan",
+                    'title' => "[{$course->code}] Tugas 1 - Pendahuluan",
                     'instructions' => 'Buat makalah singkat tentang topik pertemuan pertama.',
-                    'due_at'       => Carbon::now()->addDays(7),
-                    'status'       => 'draft',
+                    'due_at' => Carbon::now()->addDays(7),
+                    'status' => 'draft',
                 ],
                 // Tugas 2 - Published (aktif)
                 [
-                    'title'        => "[{$course->code}] Tugas 2 - Analisis",
+                    'title' => "[{$course->code}] Tugas 2 - Analisis",
                     'instructions' => 'Kerjakan soal analisis pada modul bab 2.',
-                    'due_at'       => Carbon::now()->addDays(3),
-                    'status'       => 'published',
+                    'due_at' => Carbon::now()->addDays(3),
+                    'status' => 'published',
                 ],
                 // Tugas 3 - Published, sudah lewat deadline
                 [
-                    'title'        => "[{$course->code}] Tugas 3 - Implementasi",
+                    'title' => "[{$course->code}] Tugas 3 - Implementasi",
                     'instructions' => 'Implementasikan konsep yang telah dipelajari dalam sebuah proyek kecil.',
-                    'due_at'       => Carbon::now()->subDays(3),
-                    'status'       => 'published',
+                    'due_at' => Carbon::now()->subDays(3),
+                    'status' => 'published',
                 ],
             ];
 
@@ -131,13 +131,13 @@ class DatabaseSeeder extends Seeder
                 $assignment = Assignment::firstOrCreate(
                     [
                         'course_id' => $course->id,
-                        'title'     => $def['title'],
+                        'title' => $def['title'],
                     ],
                     [
-                        'created_by'   => $course->lecturer_id,
+                        'created_by' => $course->lecturer_id,
                         'instructions' => $def['instructions'],
-                        'due_at'       => $def['due_at'],
-                        'status'       => $def['status'],
+                        'due_at' => $def['due_at'],
+                        'status' => $def['status'],
                     ]
                 );
                 $assignments[] = $assignment;
@@ -147,7 +147,9 @@ class DatabaseSeeder extends Seeder
             $enrolledStudents = $course->students()->get();
 
             foreach ($assignments as $assignment) {
-                if ($assignment->status === 'draft') continue;
+                if ($assignment->status === 'draft') {
+                    continue;
+                }
 
                 foreach ($enrolledStudents as $student) {
                     // Cari submission yang sudah ada atau buat jika belum ada
@@ -155,39 +157,41 @@ class DatabaseSeeder extends Seeder
                         ->where('user_id', $student->id)
                         ->first();
 
-                    if (!$submission) {
+                    if (! $submission) {
                         // 80% mahasiswa mengumpulkan
-                        if (rand(1, 100) > 80) continue;
+                        if (rand(1, 100) > 80) {
+                            continue;
+                        }
 
                         $isLate = Carbon::now()->gt($assignment->due_at);
 
                         $submission = Submission::firstOrCreate(
                             [
                                 'assignment_id' => $assignment->id,
-                                'user_id'       => $student->id,
+                                'user_id' => $student->id,
                             ],
                             [
-                                'file_path'     => "submissions/tugas_{$assignment->id}_{$student->id}.pdf",
+                                'file_path' => "submissions/tugas_{$assignment->id}_{$student->id}.pdf",
                                 'original_name' => "Tugas_{$student->name}.pdf",
-                                'file_size'     => rand(102400, 5120000),
-                                'note'          => 'Mohon diperiksa, terima kasih.',
-                                'submitted_at'  => Carbon::now(),
-                                'is_late'       => $isLate,
+                                'file_size' => rand(102400, 5120000),
+                                'note' => 'Mohon diperiksa, terima kasih.',
+                                'submitted_at' => Carbon::now(),
+                                'is_late' => $isLate,
                             ]
                         );
                     }
 
                     // Buat grade jika submission belum memiliki nilai
-                    if ($submission && !$submission->grade()->exists()) {
+                    if ($submission && ! $submission->grade()->exists()) {
                         // 60% submission sudah dinilai
                         if (rand(1, 100) <= 60) {
                             Grade::firstOrCreate(
                                 ['submission_id' => $submission->id],
                                 [
-                                    'graded_by'     => $course->lecturer_id,
-                                    'score'         => rand(60, 100),
-                                    'feedback'      => 'Hasil cukup baik, pertahankan!',
-                                    'graded_at'     => Carbon::now(),
+                                    'graded_by' => $course->lecturer_id,
+                                    'score' => rand(60, 100),
+                                    'feedback' => 'Hasil cukup baik, pertahankan!',
+                                    'graded_at' => Carbon::now(),
                                 ]
                             );
                         }

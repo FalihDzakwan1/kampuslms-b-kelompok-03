@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Assignment;
 use App\Models\Course;
-use App\Models\Grade;
 use App\Models\Material;
 use App\Models\Submission;
 use App\Models\User;
@@ -61,14 +60,14 @@ class CriticalFlowsTest extends TestCase
     private function makeAssignment(Course $course, array $attrs = []): Assignment
     {
         return Assignment::create(array_merge([
-            'course_id'    => $course->id,
-            'created_by'   => $course->lecturer_id,
-            'title'        => 'Tugas Analisis Web',
+            'course_id' => $course->id,
+            'created_by' => $course->lecturer_id,
+            'title' => 'Tugas Analisis Web',
             'instructions' => 'Instruksi tugas pengujian.',
-            'due_at'       => now()->addDays(3),
-            'max_score'    => 100,
-            'allow_late'   => true,
-            'status'       => 'published',
+            'due_at' => now()->addDays(3),
+            'max_score' => 100,
+            'allow_late' => true,
+            'status' => 'published',
         ], $attrs));
     }
 
@@ -76,12 +75,12 @@ class CriticalFlowsTest extends TestCase
     {
         return Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
-            'file_path'     => $path,
+            'user_id' => $student->id,
+            'file_path' => $path,
             'original_name' => 'uji.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
     }
 
@@ -92,12 +91,12 @@ class CriticalFlowsTest extends TestCase
     public function test_01_login_berhasil_dengan_kredensial_valid(): void
     {
         $user = $this->makeUser('mahasiswa', [
-            'email'    => 'mhs.test14@kampuslms.test',
+            'email' => 'mhs.test14@kampuslms.test',
             'password' => 'password',
         ]);
 
         $response = $this->post('/login', [
-            'email'    => $user->email,
+            'email' => $user->email,
             'password' => 'password',
         ]);
 
@@ -108,12 +107,12 @@ class CriticalFlowsTest extends TestCase
     public function test_02_login_gagal_dengan_password_salah(): void
     {
         $user = $this->makeUser('mahasiswa', [
-            'email'    => 'mhs.gagal14@kampuslms.test',
+            'email' => 'mhs.gagal14@kampuslms.test',
             'password' => 'password',
         ]);
 
         $response = $this->from('/login')->post('/login', [
-            'email'    => $user->email,
+            'email' => $user->email,
             'password' => 'password-yang-salah',
         ]);
 
@@ -136,16 +135,16 @@ class CriticalFlowsTest extends TestCase
 
     public function test_04_admin_sukses_membuat_mata_kuliah_baru(): void
     {
-        $admin  = $this->makeUser('admin');
-        $dosen  = $this->makeUser('dosen');
+        $admin = $this->makeUser('admin');
+        $dosen = $this->makeUser('dosen');
 
         $payload = [
-            'code'        => 'CS14-NEW',
-            'name'        => 'Rekayasa Perangkat Lunak',
+            'code' => 'CS14-NEW',
+            'name' => 'Rekayasa Perangkat Lunak',
             'description' => 'Mata kuliah pengembangan web',
-            'sks'         => 3,
+            'sks' => 3,
             'lecturer_id' => $dosen->id,
-            'status'      => 'active',
+            'status' => 'active',
         ];
 
         $response = $this->actingAs($admin)->post(route('admin.courses.store'), $payload);
@@ -153,34 +152,34 @@ class CriticalFlowsTest extends TestCase
         $response->assertRedirect(route('admin.courses.index'));
         $response->assertSessionHas('success');
         $this->assertDatabaseHas('courses', [
-            'code'        => 'CS14-NEW',
-            'name'        => 'Rekayasa Perangkat Lunak',
+            'code' => 'CS14-NEW',
+            'name' => 'Rekayasa Perangkat Lunak',
             'lecturer_id' => $dosen->id,
         ]);
     }
 
     public function test_05_admin_sukses_memperbarui_dan_menghapus_mata_kuliah(): void
     {
-        $admin  = $this->makeUser('admin');
-        $dosen  = $this->makeUser('dosen');
+        $admin = $this->makeUser('admin');
+        $dosen = $this->makeUser('dosen');
         $course = $this->makeCourse($dosen, ['name' => 'Nama Sebelum Update', 'code' => 'CS14-EDIT']);
 
         // 1. Update mata kuliah
         $updatePayload = [
-            'code'        => 'CS14-EDIT',
-            'name'        => 'Nama Sesudah Update',
+            'code' => 'CS14-EDIT',
+            'name' => 'Nama Sesudah Update',
             'description' => 'Deskripsi baru',
-            'sks'         => 4,
+            'sks' => 4,
             'lecturer_id' => $dosen->id,
-            'status'      => 'active',
+            'status' => 'active',
         ];
 
         $updateResponse = $this->actingAs($admin)->put(route('admin.courses.update', $course), $updatePayload);
         $updateResponse->assertRedirect(route('admin.courses.show', $course));
         $this->assertDatabaseHas('courses', [
-            'id'   => $course->id,
+            'id' => $course->id,
             'name' => 'Nama Sesudah Update',
-            'sks'  => 4,
+            'sks' => 4,
         ]);
 
         // 2. Hapus mata kuliah
@@ -191,16 +190,16 @@ class CriticalFlowsTest extends TestCase
 
     public function test_06_dosen_ditolak_melakukan_crud_mata_kuliah(): void
     {
-        $dosen  = $this->makeUser('dosen');
+        $dosen = $this->makeUser('dosen');
         $course = $this->makeCourse($dosen);
 
         $payload = [
-            'code'        => 'CS14-DOSEN',
-            'name'        => 'Mata Kuliah Ilegal',
+            'code' => 'CS14-DOSEN',
+            'name' => 'Mata Kuliah Ilegal',
             'description' => 'Dosen tidak berhak buat MK',
-            'sks'         => 3,
+            'sks' => 3,
             'lecturer_id' => $dosen->id,
-            'status'      => 'active',
+            'status' => 'active',
         ];
 
         // Store ditolak
@@ -217,17 +216,17 @@ class CriticalFlowsTest extends TestCase
 
     public function test_07_mahasiswa_ditolak_melakukan_crud_mata_kuliah(): void
     {
-        $mhs    = $this->makeUser('mahasiswa');
-        $dosen  = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
         $course = $this->makeCourse($dosen);
 
         $payload = [
-            'code'        => 'CS14-MHS',
-            'name'        => 'Mata Kuliah Mahasiswa',
+            'code' => 'CS14-MHS',
+            'name' => 'Mata Kuliah Mahasiswa',
             'description' => 'Mahasiswa dilarang buat MK',
-            'sks'         => 3,
+            'sks' => 3,
             'lecturer_id' => $dosen->id,
-            'status'      => 'active',
+            'status' => 'active',
         ];
 
         $this->actingAs($mhs)->post(route('admin.courses.store'), $payload)->assertForbidden();
@@ -244,25 +243,25 @@ class CriticalFlowsTest extends TestCase
 
     public function test_08_mahasiswa_hanya_melihat_mata_kuliah_yang_diikutinya_di_daftar(): void
     {
-        $dosen    = $this->makeUser('dosen');
-        $mhs      = $this->makeUser('mahasiswa');
-        $courseA  = $this->makeCourse($dosen, ['name' => 'MK-TERDAFTAR-14']);
-        $courseB  = $this->makeCourse($dosen, ['name' => 'MK-TIDAK-TERDAFTAR-14']);
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
+        $courseA = $this->makeCourse($dosen, ['name' => 'MK-TERDAFTAR-14']);
+        $courseB = $this->makeCourse($dosen, ['name' => 'MK-TIDAK-TERDAFTAR-14']);
 
         $this->enroll($courseA, $mhs);
 
         $response = $this->actingAs($mhs)->get(route('mahasiswa.courses.index'));
 
-        $response->assertOk();
-        $response->assertSee('MK-TERDAFTAR-14');
-        $response->assertDontSee('MK-TIDAK-TERDAFTAR-14');
+        $response->assertOk(); // status 200
+        $response->assertSee('MK-TERDAFTAR-14'); // nama kelas miliknya benar" muncul
+        $response->assertDontSee('MK-TIDAK-TERDAFTAR-14'); // kls orang lain tidak muncul
     }
 
     public function test_09_mahasiswa_tidak_terdaftar_ditolak_mengakses_detail_mata_kuliah(): void
     {
-        $dosen   = $this->makeUser('dosen');
+        $dosen = $this->makeUser('dosen');
         $mhsLuar = $this->makeUser('mahasiswa');
-        $course  = $this->makeCourse($dosen);
+        $course = $this->makeCourse($dosen);
 
         $response = $this->actingAs($mhsLuar)->get(route('mahasiswa.courses.show', $course));
 
@@ -277,15 +276,15 @@ class CriticalFlowsTest extends TestCase
     {
         Storage::fake('local');
 
-        $dosen  = $this->makeUser('dosen');
+        $dosen = $this->makeUser('dosen');
         $course = $this->makeCourse($dosen);
-        $file   = UploadedFile::fake()->create('modul-minggu14.pdf', 1024, 'application/pdf');
+        $file = UploadedFile::fake()->create('modul-minggu14.pdf', 1024, 'application/pdf');
 
         $payload = [
-            'title'       => 'Materi Pengujian Modul 14',
+            'title' => 'Materi Pengujian Modul 14',
             'description' => 'Materi resmi pertemuan 14',
-            'type'        => 'file',
-            'file'        => $file,
+            'type' => 'file',
+            'file' => $file,
         ];
 
         $response = $this->actingAs($dosen)->post(route('dosen.courses.materials.store', $course), $payload);
@@ -306,14 +305,14 @@ class CriticalFlowsTest extends TestCase
         Storage::fake('local');
 
         $dosenPemilik = $this->makeUser('dosen');
-        $dosenLain    = $this->makeUser('dosen');
-        $course       = $this->makeCourse($dosenPemilik);
-        $file         = UploadedFile::fake()->create('materi-ilegal.pdf', 500, 'application/pdf');
+        $dosenLain = $this->makeUser('dosen');
+        $course = $this->makeCourse($dosenPemilik);
+        $file = UploadedFile::fake()->create('materi-ilegal.pdf', 500, 'application/pdf');
 
         $payload = [
-            'title'       => 'Materi Bajakan',
-            'type'        => 'file',
-            'file'        => $file,
+            'title' => 'Materi Bajakan',
+            'type' => 'file',
+            'file' => $file,
         ];
 
         $response = $this->actingAs($dosenLain)->post(route('dosen.courses.materials.store', $course), $payload);
@@ -330,13 +329,13 @@ class CriticalFlowsTest extends TestCase
     {
         Storage::fake('local');
 
-        $dosen      = $this->makeUser('dosen');
-        $mhs        = $this->makeUser('mahasiswa');
-        $course     = $this->makeCourse($dosen);
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
+        $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
 
         $assignment = $this->makeAssignment($course, [
-            'due_at'     => now()->addDays(2),
+            'due_at' => now()->addDays(2),
             'allow_late' => true,
         ]);
 
@@ -366,13 +365,13 @@ class CriticalFlowsTest extends TestCase
     {
         Storage::fake('local');
 
-        $dosen      = $this->makeUser('dosen');
-        $mhs        = $this->makeUser('mahasiswa');
-        $course     = $this->makeCourse($dosen);
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
+        $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
 
         $assignment = $this->makeAssignment($course, [
-            'due_at'     => now()->subHours(2), // Sudah lewat deadline
+            'due_at' => now()->subHours(2), // Sudah lewat deadline
             'allow_late' => false,               // Keterlambatan dilarang
         ]);
 
@@ -386,7 +385,7 @@ class CriticalFlowsTest extends TestCase
         $response->assertSessionHas('error');
         $this->assertDatabaseMissing('submissions', [
             'assignment_id' => $assignment->id,
-            'user_id'       => $mhs->id,
+            'user_id' => $mhs->id,
         ]);
     }
 
@@ -394,9 +393,9 @@ class CriticalFlowsTest extends TestCase
     {
         Storage::fake('local');
 
-        $dosen      = $this->makeUser('dosen');
-        $mhsLuar    = $this->makeUser('mahasiswa'); // Tidak di-enroll
-        $course     = $this->makeCourse($dosen);
+        $dosen = $this->makeUser('dosen');
+        $mhsLuar = $this->makeUser('mahasiswa'); // Tidak di-enroll
+        $course = $this->makeCourse($dosen);
         $assignment = $this->makeAssignment($course);
 
         $file = UploadedFile::fake()->create('ilegal.pdf', 200, 'application/pdf');
@@ -409,7 +408,7 @@ class CriticalFlowsTest extends TestCase
         $response->assertForbidden();
         $this->assertDatabaseMissing('submissions', [
             'assignment_id' => $assignment->id,
-            'user_id'       => $mhsLuar->id,
+            'user_id' => $mhsLuar->id,
         ]);
     }
 
@@ -422,10 +421,10 @@ class CriticalFlowsTest extends TestCase
         Storage::fake('local');
         Storage::put('submissions/secret.pdf', 'konten rahasia submission');
 
-        $dosen      = $this->makeUser('dosen');
-        $mhsA       = $this->makeUser('mahasiswa');
-        $mhsB       = $this->makeUser('mahasiswa');
-        $course     = $this->makeCourse($dosen);
+        $dosen = $this->makeUser('dosen');
+        $mhsA = $this->makeUser('mahasiswa');
+        $mhsB = $this->makeUser('mahasiswa');
+        $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhsA);
         $this->enroll($course, $mhsB);
 
@@ -443,9 +442,9 @@ class CriticalFlowsTest extends TestCase
         Storage::fake('local');
         Storage::put('submissions/tugas-valid.pdf', 'konten tugas mahasiswa');
 
-        $dosen      = $this->makeUser('dosen');
-        $mhs        = $this->makeUser('mahasiswa');
-        $course     = $this->makeCourse($dosen);
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
+        $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
 
         $assignment = $this->makeAssignment($course);
@@ -464,16 +463,16 @@ class CriticalFlowsTest extends TestCase
 
     public function test_17_dosen_pengampu_sukses_memberikan_nilai_pada_submission(): void
     {
-        $dosen      = $this->makeUser('dosen');
-        $mhs        = $this->makeUser('mahasiswa');
-        $course     = $this->makeCourse($dosen);
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
+        $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
 
         $assignment = $this->makeAssignment($course, ['max_score' => 100]);
         $submission = $this->makeSubmission($assignment, $mhs);
 
         $payload = [
-            'score'    => 92.5,
+            'score' => 92.5,
             'feedback' => 'Hasil pekerjaan sangat baik dan terstruktur.',
         ];
 
@@ -482,25 +481,25 @@ class CriticalFlowsTest extends TestCase
         $response->assertSessionHas('success');
         $this->assertDatabaseHas('grades', [
             'submission_id' => $submission->id,
-            'graded_by'     => $dosen->id,
-            'score'         => 92.5,
-            'feedback'      => 'Hasil pekerjaan sangat baik dan terstruktur.',
+            'graded_by' => $dosen->id,
+            'score' => 92.5,
+            'feedback' => 'Hasil pekerjaan sangat baik dan terstruktur.',
         ]);
     }
 
     public function test_18_dosen_lain_ditolak_memberikan_nilai_pada_submission_mata_kuliah_lain(): void
     {
         $dosenPemilik = $this->makeUser('dosen');
-        $dosenLain    = $this->makeUser('dosen');
-        $mhs          = $this->makeUser('mahasiswa');
-        $course       = $this->makeCourse($dosenPemilik);
+        $dosenLain = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
+        $course = $this->makeCourse($dosenPemilik);
         $this->enroll($course, $mhs);
 
         $assignment = $this->makeAssignment($course);
         $submission = $this->makeSubmission($assignment, $mhs);
 
         $payload = [
-            'score'    => 100,
+            'score' => 100,
             'feedback' => 'Penilaian tidak berhak',
         ];
 
@@ -520,20 +519,20 @@ class CriticalFlowsTest extends TestCase
     {
         Notification::fake();
 
-        $dosen   = $this->makeUser('dosen');
-        $course  = $this->makeCourse($dosen);
-        $mhsA    = $this->makeUser('mahasiswa');
-        $mhsB    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $course = $this->makeCourse($dosen);
+        $mhsA = $this->makeUser('mahasiswa');
+        $mhsB = $this->makeUser('mahasiswa');
         $mhsLuar = $this->makeUser('mahasiswa'); // Mahasiswa luar MK
 
         $this->enroll($course, $mhsA);
         $this->enroll($course, $mhsB);
 
         $payload = [
-            'title'        => 'Tugas Baru Otomatis Notifikasi',
+            'title' => 'Tugas Baru Otomatis Notifikasi',
             'instructions' => 'Instruksi tugas pengujian notifikasi.',
-            'due_at'       => now()->addWeek()->toDateTimeString(),
-            'status'       => 'published',
+            'due_at' => now()->addWeek()->toDateTimeString(),
+            'status' => 'published',
         ];
 
         $this->actingAs($dosen)->post(route('dosen.courses.assignments.store', $course), $payload);
@@ -548,16 +547,16 @@ class CriticalFlowsTest extends TestCase
     {
         Notification::fake();
 
-        $dosen      = $this->makeUser('dosen');
-        $mhs        = $this->makeUser('mahasiswa');
-        $course     = $this->makeCourse($dosen);
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
+        $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
 
         $assignment = $this->makeAssignment($course);
         $submission = $this->makeSubmission($assignment, $mhs);
 
         $this->actingAs($dosen)->put(route('dosen.submissions.grade', $submission), [
-            'score'    => 88,
+            'score' => 88,
             'feedback' => 'Bagus sekali',
         ]);
 
@@ -573,13 +572,13 @@ class CriticalFlowsTest extends TestCase
 
     public function test_21_mahasiswa_tidak_dapat_melihat_atau_mengumpulkan_tugas_berstatus_draft(): void
     {
-        $dosen      = $this->makeUser('dosen');
-        $mhs        = $this->makeUser('mahasiswa');
-        $course     = $this->makeCourse($dosen);
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
+        $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
 
         $draftAssignment = $this->makeAssignment($course, [
-            'title'  => 'Tugas Rahasia Belum Rilis',
+            'title' => 'Tugas Rahasia Belum Rilis',
             'status' => 'draft',
         ]);
 
@@ -598,9 +597,9 @@ class CriticalFlowsTest extends TestCase
 
     public function test_22_mahasiswa_tidak_dapat_menghapus_submission_miliknya(): void
     {
-        $dosen      = $this->makeUser('dosen');
-        $mhs        = $this->makeUser('mahasiswa');
-        $course     = $this->makeCourse($dosen);
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
+        $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
 
         $assignment = $this->makeAssignment($course);

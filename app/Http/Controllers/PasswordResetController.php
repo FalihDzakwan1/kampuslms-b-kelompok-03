@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use Illuminate\Auth\Events\PasswordReset;
 
 class PasswordResetController extends Controller
 {
@@ -40,7 +40,7 @@ class PasswordResetController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if (!$user) {
+        if (! $user) {
             return back()->withErrors([
                 'email' => 'Kami tidak dapat menemukan pengguna dengan alamat email tersebut.',
             ]);
@@ -53,11 +53,11 @@ class PasswordResetController extends Controller
         try {
             $user->sendPasswordResetNotification($token);
         } catch (\Throwable $e) {
-            Log::warning('Gagal mengirim email reset password: ' . $e->getMessage());
+            Log::warning('Gagal mengirim email reset password: '.$e->getMessage());
         }
 
         return back()->with([
-            'status' => 'Tautan untuk mengatur ulang kata sandi telah dikirim ke ' . $user->email . '. Silakan periksa kotak masuk (Inbox) atau folder Spam email Anda.',
+            'status' => 'Tautan untuk mengatur ulang kata sandi telah dikirim ke '.$user->email.'. Silakan periksa kotak masuk (Inbox) atau folder Spam email Anda.',
             'email_sent' => $user->email,
         ]);
     }

@@ -41,16 +41,16 @@ class NotificationController extends Controller
         $user = $request->user();
 
         return response()->json([
-            'unread_count'  => $user->unreadNotifications()->count(),
+            'unread_count' => $user->unreadNotifications()->count(),
             'notifications' => $user->notifications()
                 ->latest()
                 ->take(5)
                 ->get()
                 ->map(fn ($n) => [
-                    'id'         => $n->id,
-                    'read_at'    => $n->read_at,
+                    'id' => $n->id,
+                    'read_at' => $n->read_at,
                     'created_at' => $n->created_at->diffForHumans(),
-                    'data'       => $n->data,
+                    'data' => $n->data,
                 ]),
         ]);
     }

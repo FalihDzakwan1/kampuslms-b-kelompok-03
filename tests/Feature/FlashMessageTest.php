@@ -53,7 +53,7 @@ class FlashMessageTest extends TestCase
 
     public function test_pesan_pengguna_diperbarui_dan_dihapus_tampil_sekali(): void
     {
-        $admin  = $this->makeUser('admin');
+        $admin = $this->makeUser('admin');
         $target = $this->makeUser('mahasiswa');
 
         $response = $this->actingAs($admin)->followingRedirects()->put(route('admin.users.update', $target), [
@@ -68,7 +68,7 @@ class FlashMessageTest extends TestCase
 
     public function test_pesan_mata_kuliah_dihapus_tampil_sekali(): void
     {
-        $admin  = $this->makeUser('admin');
+        $admin = $this->makeUser('admin');
         $course = Course::factory()->create(['lecturer_id' => $this->makeUser('dosen')->id]);
 
         $response = $this->actingAs($admin)->followingRedirects()->delete(route('admin.courses.destroy', $course));
@@ -78,7 +78,7 @@ class FlashMessageTest extends TestCase
 
     public function test_pesan_materi_dan_tugas_ditambahkan_tampil_sekali(): void
     {
-        $dosen  = $this->makeUser('dosen');
+        $dosen = $this->makeUser('dosen');
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
 
         $response = $this->actingAs($dosen)->followingRedirects()->post(route('dosen.courses.materials.store', $course), [
@@ -95,8 +95,8 @@ class FlashMessageTest extends TestCase
 
     public function test_pesan_peserta_ditambahkan_dan_nilai_tersimpan_tampil_sekali(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
 
         $response = $this->actingAs($dosen)

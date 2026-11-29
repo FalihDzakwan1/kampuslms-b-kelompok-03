@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\Assignment;
 use App\Models\Grade;
 use App\Models\Submission;
 use App\Models\User;
@@ -15,7 +16,7 @@ class GradePolicy
      *
      * Eager-load 'course' pada $assignment di Controller.
      */
-    public function viewAny(User $user, \App\Models\Assignment $assignment): bool
+    public function viewAny(User $user, Assignment $assignment): bool
     {
         return match ($user->role) {
             'admin' => true,
@@ -35,10 +36,10 @@ class GradePolicy
     public function view(User $user, Grade $grade): bool
     {
         return match ($user->role) {
-            'admin'     => true,
-            'dosen'     => $grade->submission->assignment->course->lecturer_id === $user->id,
+            'admin' => true,
+            'dosen' => $grade->submission->assignment->course->lecturer_id === $user->id,
             'mahasiswa' => $grade->submission->user_id === $user->id,
-            default     => false,
+            default => false,
         };
     }
 

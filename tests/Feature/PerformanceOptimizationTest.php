@@ -44,46 +44,46 @@ class PerformanceOptimizationTest extends TestCase
         // 1. Data Dummy
         $admin = User::factory()->create(['role' => 'admin']);
         $dosen = User::factory()->create(['role' => 'dosen']);
-        $mhs   = User::factory()->create(['role' => 'mahasiswa']);
+        $mhs = User::factory()->create(['role' => 'mahasiswa']);
 
         $courses = Course::factory()->count(5)->create(['lecturer_id' => $dosen->id]);
         $mainCourse = $courses->first();
         $mainCourse->students()->attach($mhs->id, ['enrolled_at' => now()]);
 
         $material = Material::create([
-            'course_id'   => $mainCourse->id,
+            'course_id' => $mainCourse->id,
             'uploaded_by' => $dosen->id,
-            'title'       => 'Materi Pengujian',
+            'title' => 'Materi Pengujian',
             'description' => 'Deskripsi materi pengujian',
-            'type'        => 'link',
-            'external_url'=> 'https://example.com',
+            'type' => 'link',
+            'external_url' => 'https://example.com',
         ]);
 
         $assignment = Assignment::create([
-            'course_id'   => $mainCourse->id,
-            'created_by'  => $dosen->id,
-            'title'       => 'Tugas Pengujian',
-            'instructions'=> 'Kerjakan soal ini.',
-            'due_at'      => now()->addDays(5),
-            'max_score'   => 100,
-            'status'      => 'published',
+            'course_id' => $mainCourse->id,
+            'created_by' => $dosen->id,
+            'title' => 'Tugas Pengujian',
+            'instructions' => 'Kerjakan soal ini.',
+            'due_at' => now()->addDays(5),
+            'max_score' => 100,
+            'status' => 'published',
         ]);
 
         $submission = Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $mhs->id,
-            'file_path'     => 'submissions/test.pdf',
+            'user_id' => $mhs->id,
+            'file_path' => 'submissions/test.pdf',
             'original_name' => 'test.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
 
         Grade::create([
             'submission_id' => $submission->id,
-            'graded_by'     => $dosen->id,
-            'score'         => 95,
-            'graded_at'     => now(),
+            'graded_by' => $dosen->id,
+            'score' => 95,
+            'graded_at' => now(),
         ]);
 
         // 2. Daftar endpoint halaman utama
@@ -154,20 +154,20 @@ class PerformanceOptimizationTest extends TestCase
         $courses = Course::factory()->count(10)->create(['lecturer_id' => $dosen->id]);
         foreach ($courses as $c) {
             Material::create([
-                'course_id'   => $c->id,
+                'course_id' => $c->id,
                 'uploaded_by' => $dosen->id,
-                'title'       => 'Materi ' . $c->id,
-                'description' => 'Deskripsi ' . $c->id,
-                'type'        => 'link',
-                'external_url'=> 'https://example.com',
+                'title' => 'Materi '.$c->id,
+                'description' => 'Deskripsi '.$c->id,
+                'type' => 'link',
+                'external_url' => 'https://example.com',
             ]);
             Assignment::create([
-                'course_id'   => $c->id,
-                'created_by'  => $dosen->id,
-                'title'       => 'Tugas ' . $c->id,
-                'instructions'=> 'Instruksi',
-                'due_at'      => now()->addDays(2),
-                'status'      => 'published',
+                'course_id' => $c->id,
+                'created_by' => $dosen->id,
+                'title' => 'Tugas '.$c->id,
+                'instructions' => 'Instruksi',
+                'due_at' => now()->addDays(2),
+                'status' => 'published',
             ]);
         }
 
@@ -196,7 +196,7 @@ class PerformanceOptimizationTest extends TestCase
     public function test_halaman_rekap_nilai_berjalan_di_bawah_15_query(): void
     {
         $dosen = User::factory()->create(['role' => 'dosen']);
-        $mhs   = User::factory()->create(['role' => 'mahasiswa']);
+        $mhs = User::factory()->create(['role' => 'mahasiswa']);
 
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $course->students()->attach($mhs->id, ['enrolled_at' => now()]);
@@ -204,30 +204,30 @@ class PerformanceOptimizationTest extends TestCase
         // Buat 5 tugas beserta submission dan nilai
         for ($i = 1; $i <= 5; $i++) {
             $assignment = Assignment::create([
-                'course_id'   => $course->id,
-                'created_by'  => $dosen->id,
-                'title'       => "Tugas $i",
-                'instructions'=> "Instruksi pengerjaan tugas $i",
-                'due_at'      => now()->addDays(3),
-                'max_score'   => 100,
-                'status'      => 'published',
+                'course_id' => $course->id,
+                'created_by' => $dosen->id,
+                'title' => "Tugas $i",
+                'instructions' => "Instruksi pengerjaan tugas $i",
+                'due_at' => now()->addDays(3),
+                'max_score' => 100,
+                'status' => 'published',
             ]);
 
             $submission = Submission::create([
                 'assignment_id' => $assignment->id,
-                'user_id'       => $mhs->id,
-                'file_path'     => "submissions/test_$i.pdf",
+                'user_id' => $mhs->id,
+                'file_path' => "submissions/test_$i.pdf",
                 'original_name' => "test_$i.pdf",
-                'file_size'     => 1024,
-                'submitted_at'  => now(),
-                'is_late'       => false,
+                'file_size' => 1024,
+                'submitted_at' => now(),
+                'is_late' => false,
             ]);
 
             Grade::create([
                 'submission_id' => $submission->id,
-                'graded_by'     => $dosen->id,
-                'score'         => 80 + ($i * 2),
-                'graded_at'     => now(),
+                'graded_by' => $dosen->id,
+                'score' => 80 + ($i * 2),
+                'graded_at' => now(),
             ]);
         }
 
@@ -285,7 +285,7 @@ class PerformanceOptimizationTest extends TestCase
                 if (preg_match_all('/(?:\b|\\\\)env\s*\(/i', $content, $matches, PREG_OFFSET_CAPTURE)) {
                     foreach ($matches[0] as $match) {
                         $line = substr_count(substr($content, 0, $match[1]), "\n") + 1;
-                        $violations[] = $file->getPathname() . ':' . $line;
+                        $violations[] = $file->getPathname().':'.$line;
                     }
                 }
             }
@@ -293,7 +293,7 @@ class PerformanceOptimizationTest extends TestCase
 
         $this->assertEmpty(
             $violations,
-            "Ditemukan pemanggilan env() di luar direktori config/: \n" . implode("\n", $violations)
+            "Ditemukan pemanggilan env() di luar direktori config/: \n".implode("\n", $violations)
         );
     }
 }

@@ -1,18 +1,17 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-use App\Http\Controllers\TentangController;
-use App\Http\Controllers\CourseController;
-use App\Http\Controllers\UserController;
 use App\Http\Controllers\AssignmentController;
-use App\Http\Controllers\MaterialController;
-use App\Http\Controllers\SubmissionController;
+use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\SubmissionController;
+use App\Http\Controllers\TentangController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
-
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -24,16 +23,13 @@ Route::get('/login',
     [LoginController::class, 'index']
 )->name('login');
 
-
 Route::post('/login',
     [LoginController::class, 'login']
 )->middleware('throttle:login');
 
-
 Route::post('/logout',
     [LoginController::class, 'logout']
 )->name('logout');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -57,8 +53,6 @@ Route::post('/reset-password',
     [PasswordResetController::class, 'resetPassword']
 )->name('password.update');
 
-
-
 /*
 |--------------------------------------------------------------------------
 | PUBLIC
@@ -69,15 +63,13 @@ Route::get('/', function () {
     if (Auth::check()) {
         return redirect()->route('dashboard');
     }
+
     return redirect()->route('login');
 });
-
 
 Route::get('/tentang',
     [TentangController::class, 'index']
 )->name('tentang');
-
-
 
 /*
 |--------------------------------------------------------------------------
@@ -90,18 +82,17 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Modul Notifikasi Web
-    Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
-    Route::get('/notifications/poll', [\App\Http\Controllers\NotificationController::class, 'poll'])->name('notifications.poll');
-    Route::post('/notifications/mark-as-read/{id?}', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.mark-as-read');
-    Route::post('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.read');
-    Route::get('/notifications/{id}/open', [\App\Http\Controllers\NotificationController::class, 'open'])->name('notifications.open');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/poll', [NotificationController::class, 'poll'])->name('notifications.poll');
+    Route::post('/notifications/mark-as-read/{id?}', [NotificationController::class, 'markAsRead'])->name('notifications.mark-as-read');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::get('/notifications/{id}/open', [NotificationController::class, 'open'])->name('notifications.open');
 
     // Unduh & Pratinjau berkas materi: otorisasi lewat Policy@download / Policy@view
     Route::get('materials/{material}/download', [MaterialController::class, 'download'])->name('materials.download');
     Route::get('materials/{material}/preview', [MaterialController::class, 'preview'])->name('materials.preview');
     Route::get('submissions/{submission}/download', [SubmissionController::class, 'download'])->name('submissions.download');
     Route::get('submissions/{submission}/preview', [SubmissionController::class, 'preview'])->name('submissions.preview');
-
 
     /*
     |--------------------------------------------------------------------------
@@ -114,12 +105,10 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('role:admin')
         ->group(function () {
 
-
             Route::resource(
                 'users',
                 UserController::class
             );
-
 
             Route::resource(
                 'courses',
@@ -152,8 +141,6 @@ Route::middleware(['auth'])->group(function () {
 
         });
 
-
-
     /*
     |--------------------------------------------------------------------------
     | DOSEN
@@ -164,7 +151,6 @@ Route::middleware(['auth'])->group(function () {
         ->name('dosen.')
         ->middleware('role:dosen')
         ->group(function () {
-
 
             Route::resource(
                 'courses',
@@ -181,15 +167,12 @@ Route::middleware(['auth'])->group(function () {
                 )
                 ->shallow();
 
-
-
             Route::scopeBindings()
                 ->resource(
                     'courses.materials',
                     MaterialController::class
                 )
                 ->shallow();
-
 
             Route::resource(
                 'submissions',
@@ -203,8 +186,6 @@ Route::middleware(['auth'])->group(function () {
 
         });
 
-
-
     /*
     |--------------------------------------------------------------------------
     | MAHASISWA
@@ -216,17 +197,15 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('role:mahasiswa')
         ->group(function () {
 
-
             Route::resource(
                 'courses',
                 CourseController::class
             )
-            ->only([
-                'index',
-                'show'
-            ]);
+                ->only([
+                    'index',
+                    'show',
+                ]);
 
-            
             Route::scopeBindings()
                 ->resource(
                     'courses.assignments',
@@ -234,10 +213,9 @@ Route::middleware(['auth'])->group(function () {
                 )
                 ->only([
                     'index',
-                    'show'
+                    'show',
                 ])
                 ->shallow();
-
 
             Route::scopeBindings()
                 ->resource(
@@ -246,30 +224,25 @@ Route::middleware(['auth'])->group(function () {
                 )
                 ->only([
                     'index',
-                    'show'
+                    'show',
                 ])
                 ->shallow();
-
 
             Route::post(
                 'assignments/{assignment}/submissions',
                 [SubmissionController::class, 'store']
             )->name('assignments.submissions.store');
 
-
             Route::resource(
                 'submissions',
                 SubmissionController::class
             )
-            ->only([
-                'index',
-                'show',
-                'destroy'
-            ]);
-
+                ->only([
+                    'index',
+                    'show',
+                    'destroy',
+                ]);
 
         });
 
-
 });
-

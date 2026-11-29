@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 class DashboardCacheService
 {
     public const CACHE_KEY_GLOBAL_STATS = 'dashboard_stats_global';
+
     public const CACHE_TTL_SECONDS = 3600; // 1 jam
 
     /**
@@ -21,13 +22,13 @@ class DashboardCacheService
     {
         return Cache::remember(self::CACHE_KEY_GLOBAL_STATS, self::CACHE_TTL_SECONDS, function () {
             return [
-                'total_courses'     => Course::count(),
-                'active_courses'    => Course::where('status', 'active')->count(),
-                'total_lecturers'   => User::where('role', 'dosen')->count(),
-                'total_students'    => User::where('role', 'mahasiswa')->count(),
-                'total_materials'   => Material::count(),
+                'total_courses' => Course::count(),
+                'active_courses' => Course::where('status', 'active')->count(),
+                'total_lecturers' => User::where('role', 'dosen')->count(),
+                'total_students' => User::where('role', 'mahasiswa')->count(),
+                'total_materials' => Material::count(),
                 'total_assignments' => Assignment::count(),
-                'cached_at'         => now()->toIso8601String(),
+                'cached_at' => now()->toIso8601String(),
             ];
         });
     }

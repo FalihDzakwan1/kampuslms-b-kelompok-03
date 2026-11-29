@@ -49,14 +49,14 @@ class DeploymentHardeningTest extends TestCase
         $course->students()->attach($mahasiswa->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::create([
-            'course_id'    => $course->id,
-            'created_by'   => $dosen->id,
-            'title'        => 'Tugas Batas Unggah',
+            'course_id' => $course->id,
+            'created_by' => $dosen->id,
+            'title' => 'Tugas Batas Unggah',
             'instructions' => 'Kumpulkan berkas.',
-            'due_at'       => now()->addDays(3),
-            'max_score'    => 100,
-            'allow_late'   => true,
-            'status'       => 'published',
+            'due_at' => now()->addDays(3),
+            'max_score' => 100,
+            'allow_late' => true,
+            'status' => 'published',
         ]);
 
         return [$mahasiswa, $assignment];
@@ -75,7 +75,7 @@ class DeploymentHardeningTest extends TestCase
 
         $this->assertDatabaseHas('submissions', [
             'assignment_id' => $assignment->id,
-            'user_id'       => $mahasiswa->id,
+            'user_id' => $mahasiswa->id,
         ]);
     }
 
@@ -92,7 +92,7 @@ class DeploymentHardeningTest extends TestCase
 
         $this->assertDatabaseMissing('submissions', [
             'assignment_id' => $assignment->id,
-            'user_id'       => $mahasiswa->id,
+            'user_id' => $mahasiswa->id,
         ]);
     }
 

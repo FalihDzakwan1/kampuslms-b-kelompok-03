@@ -28,7 +28,7 @@ class MaterialController extends Controller
             ->withQueryString();
 
         return view('materials.index', [
-            'course'    => $course,
+            'course' => $course,
             'materials' => $materials,
         ]);
     }
@@ -57,10 +57,10 @@ class MaterialController extends Controller
         $isLink = $request->type === 'link';
 
         $request->validate([
-            'title'        => 'required|string|max:255',
-            'description'  => 'nullable|string',
-            'type'         => 'required|in:file,link',
-            'file'         => [
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'type' => 'required|in:file,link',
+            'file' => [
                 Rule::requiredIf($isFile),
                 Rule::excludeIf($isLink),
                 'file',
@@ -75,41 +75,41 @@ class MaterialController extends Controller
                 'max:2048',
             ],
         ], [
-            'title.required'        => 'Judul materi wajib diisi.',
-            'type.required'         => 'Tipe materi wajib dipilih.',
-            'type.in'               => 'Tipe materi harus berupa berkas atau tautan eksternal.',
-            'file.required'         => 'Berkas materi wajib diunggah untuk tipe berkas.',
-            'file.file'             => 'Berkas materi yang diunggah tidak valid.',
-            'file.mimes'            => 'Format berkas harus berupa PDF, PPTX, atau DOCX.',
-            'file.extensions'       => 'Ekstensi berkas harus berupa .pdf, .pptx, atau .docx.',
-            'file.max'              => 'Ukuran berkas materi maksimal 20 MB.',
+            'title.required' => 'Judul materi wajib diisi.',
+            'type.required' => 'Tipe materi wajib dipilih.',
+            'type.in' => 'Tipe materi harus berupa berkas atau tautan eksternal.',
+            'file.required' => 'Berkas materi wajib diunggah untuk tipe berkas.',
+            'file.file' => 'Berkas materi yang diunggah tidak valid.',
+            'file.mimes' => 'Format berkas harus berupa PDF, PPTX, atau DOCX.',
+            'file.extensions' => 'Ekstensi berkas harus berupa .pdf, .pptx, atau .docx.',
+            'file.max' => 'Ukuran berkas materi maksimal 20 MB.',
             'external_url.required' => 'Tautan eksternal wajib diisi untuk tipe tautan.',
-            'external_url.url'      => 'Format tautan eksternal harus berupa URL yang valid (contoh: https://...).',
-            'external_url.max'      => 'Tautan eksternal maksimal 2048 karakter.',
+            'external_url.url' => 'Format tautan eksternal harus berupa URL yang valid (contoh: https://...).',
+            'external_url.max' => 'Tautan eksternal maksimal 2048 karakter.',
         ]);
 
         $data = [
-            'course_id'    => $course->id,
-            'uploaded_by'  => auth()->id(),
-            'title'        => $request->title,
-            'description'  => $request->description ?? '',
-            'type'         => $request->type,
+            'course_id' => $course->id,
+            'uploaded_by' => auth()->id(),
+            'title' => $request->title,
+            'description' => $request->description ?? '',
+            'type' => $request->type,
             'external_url' => $isFile ? null : $request->external_url,
         ];
 
         if ($isFile && $request->hasFile('file')) {
-            $file                  = $request->file('file');
+            $file = $request->file('file');
             // Simpan secara aman di disk privat ('local' -> storage/app/private)
-            $data['file_path']     = $file->store('materials', 'local');
+            $data['file_path'] = $file->store('materials', 'local');
             $data['original_name'] = $file->getClientOriginalName();
-            $data['file_size']     = $file->getSize();
-            $data['mime_type']     = $file->getMimeType();
+            $data['file_size'] = $file->getSize();
+            $data['mime_type'] = $file->getMimeType();
         }
 
         $course->materials()->create($data);
 
         return redirect()
-            ->route(auth()->user()->role . '.courses.materials.index', $course)
+            ->route(auth()->user()->role.'.courses.materials.index', $course)
             ->with('success', 'Materi berhasil ditambahkan.');
     }
 
@@ -154,14 +154,14 @@ class MaterialController extends Controller
 
         $isFile = $request->type === 'file';
         $isLink = $request->type === 'link';
-        $hasExistingFile = !empty($material->file_path);
+        $hasExistingFile = ! empty($material->file_path);
 
         $request->validate([
-            'title'        => 'required|string|max:255',
-            'description'  => 'nullable|string',
-            'type'         => 'required|in:file,link',
-            'file'         => [
-                Rule::requiredIf($isFile && !$hasExistingFile),
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'type' => 'required|in:file,link',
+            'file' => [
+                Rule::requiredIf($isFile && ! $hasExistingFile),
                 Rule::excludeIf($isLink),
                 'nullable',
                 'file',
@@ -176,23 +176,23 @@ class MaterialController extends Controller
                 'max:2048',
             ],
         ], [
-            'title.required'        => 'Judul materi wajib diisi.',
-            'type.required'         => 'Tipe materi wajib dipilih.',
-            'type.in'               => 'Tipe materi harus berupa berkas atau tautan eksternal.',
-            'file.required'         => 'Berkas materi wajib diunggah untuk tipe berkas.',
-            'file.file'             => 'Berkas materi yang diunggah tidak valid.',
-            'file.mimes'            => 'Format berkas harus berupa PDF, PPTX, atau DOCX.',
-            'file.extensions'       => 'Ekstensi berkas harus berupa .pdf, .pptx, atau .docx.',
-            'file.max'              => 'Ukuran berkas materi maksimal 20 MB.',
+            'title.required' => 'Judul materi wajib diisi.',
+            'type.required' => 'Tipe materi wajib dipilih.',
+            'type.in' => 'Tipe materi harus berupa berkas atau tautan eksternal.',
+            'file.required' => 'Berkas materi wajib diunggah untuk tipe berkas.',
+            'file.file' => 'Berkas materi yang diunggah tidak valid.',
+            'file.mimes' => 'Format berkas harus berupa PDF, PPTX, atau DOCX.',
+            'file.extensions' => 'Ekstensi berkas harus berupa .pdf, .pptx, atau .docx.',
+            'file.max' => 'Ukuran berkas materi maksimal 20 MB.',
             'external_url.required' => 'Tautan eksternal wajib diisi untuk tipe tautan.',
-            'external_url.url'      => 'Format tautan eksternal harus berupa URL yang valid (contoh: https://...).',
-            'external_url.max'      => 'Tautan eksternal maksimal 2048 karakter.',
+            'external_url.url' => 'Format tautan eksternal harus berupa URL yang valid (contoh: https://...).',
+            'external_url.max' => 'Tautan eksternal maksimal 2048 karakter.',
         ]);
 
         $data = [
-            'title'        => $request->title,
-            'description'  => $request->description ?? '',
-            'type'         => $request->type,
+            'title' => $request->title,
+            'description' => $request->description ?? '',
+            'type' => $request->type,
         ];
 
         if ($isFile) {
@@ -203,28 +203,28 @@ class MaterialController extends Controller
                     Storage::disk('local')->delete($material->file_path);
                 }
 
-                $file                  = $request->file('file');
-                $data['file_path']     = $file->store('materials', 'local');
+                $file = $request->file('file');
+                $data['file_path'] = $file->store('materials', 'local');
                 $data['original_name'] = $file->getClientOriginalName();
-                $data['file_size']     = $file->getSize();
-                $data['mime_type']     = $file->getMimeType();
+                $data['file_size'] = $file->getSize();
+                $data['mime_type'] = $file->getMimeType();
             }
         } else {
             // Pengalihan ke tautan eksternal: bersihkan berkas di disk privat
             if ($material->file_path && Storage::disk('local')->exists($material->file_path)) {
                 Storage::disk('local')->delete($material->file_path);
             }
-            $data['file_path']     = null;
+            $data['file_path'] = null;
             $data['original_name'] = null;
-            $data['file_size']     = null;
-            $data['mime_type']     = null;
-            $data['external_url']  = $request->external_url;
+            $data['file_size'] = null;
+            $data['mime_type'] = null;
+            $data['external_url'] = $request->external_url;
         }
 
         $material->update($data);
 
         return redirect()
-            ->route(auth()->user()->role . '.materials.show', $material)
+            ->route(auth()->user()->role.'.materials.show', $material)
             ->with('success', 'Materi berhasil diperbarui.');
     }
 
@@ -246,7 +246,7 @@ class MaterialController extends Controller
         $material->delete();
 
         return redirect()
-            ->route(auth()->user()->role . '.courses.materials.index', $course)
+            ->route(auth()->user()->role.'.courses.materials.index', $course)
             ->with('success', 'Materi berhasil dihapus.');
     }
 

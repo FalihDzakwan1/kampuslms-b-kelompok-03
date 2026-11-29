@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\DashboardCacheService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -55,7 +56,7 @@ class Course extends Model
         });
 
         // [ACCPT-PERF-CACHE] Pembersihan otomatis cache dashboard saat data mata kuliah bertambah, berubah, atau dihapus
-        static::saved(fn () => \App\Services\DashboardCacheService::clearGlobalStats());
-        static::deleted(fn () => \App\Services\DashboardCacheService::clearGlobalStats());
+        static::saved(fn () => DashboardCacheService::clearGlobalStats());
+        static::deleted(fn () => DashboardCacheService::clearGlobalStats());
     }
 }

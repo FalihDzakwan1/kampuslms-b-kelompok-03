@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use Illuminate\Http\Request;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
@@ -18,14 +19,11 @@ class UserController extends Controller
         Gate::authorize('viewAny', User::class);
 
         $users = User::query()
-            ->when($request->filled('q'), fn ($query) =>
-                $query->where(fn($q) => 
-                    $q->where('name', 'like', '%' . $request->q . '%')
-                      ->orWhere('email', 'like', '%' . $request->q . '%')
-                )
+            ->when($request->filled('q'), fn ($query) => $query->where(fn ($q) => $q->where('name', 'like', '%'.$request->q.'%')
+                ->orWhere('email', 'like', '%'.$request->q.'%')
             )
-            ->when($request->filled('role'), fn ($query) =>
-                $query->where('role', $request->role)
+            )
+            ->when($request->filled('role'), fn ($query) => $query->where('role', $request->role)
             )
             ->latest()
             ->paginate(15)
@@ -44,22 +42,22 @@ class UserController extends Controller
     }
 
     public function store(StoreUserRequest $request)
-    {  
+    {
         // Otorisasi sudah ditangani di StoreUserRequest melalui UserPolicy@create
         $validated = $request->validated();
-    
+
         $user = User::create([
-            'name'     => $validated['name'],
-            'email'    => $validated['email'],
-            'nim_nip'  => $validated['nim_nip'],
-            'password' => \Illuminate\Support\Facades\Hash::make($validated['password']),
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'nim_nip' => $validated['nim_nip'],
+            'password' => Hash::make($validated['password']),
         ]);
 
         $user->role = $validated['role'];
         $user->save();
 
         return redirect()->route('admin.users.index')
-                         ->with('success', 'Pengguna berhasil ditambahkan.');
+            ->with('success', 'Pengguna berhasil ditambahkan.');
     }
 
     public function show(User $user)
@@ -85,8 +83,8 @@ class UserController extends Controller
 
         $validated = $request->validated();
 
-        $user->name    = $validated['name'];
-        $user->email   = $validated['email'];
+        $user->name = $validated['name'];
+        $user->email = $validated['email'];
         $user->nim_nip = $validated['nim_nip'];
 
         // CEGAH ELEVASI PRIVILEGE (PENGUBAHAN ROLE ILEGAL)
@@ -109,6 +107,6 @@ class UserController extends Controller
         $user->delete();
 
         return redirect()->route('admin.users.index')
-                         ->with('success', 'Pengguna berhasil dihapus.');
+            ->with('success', 'Pengguna berhasil dihapus.');
     }
 }

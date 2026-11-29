@@ -17,6 +17,5 @@ class GradeGiven
     public function __construct(
         public Grade $grade,
         public bool $isUpdate = false,
-    ) {
-    }
+    ) {}
 }

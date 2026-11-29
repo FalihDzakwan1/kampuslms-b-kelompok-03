@@ -35,10 +35,10 @@ class SubmissionPolicy
     public function view(User $user, Submission $submission): bool
     {
         return match ($user->role) {
-            'admin'     => true,
-            'dosen'     => $submission->assignment->course->lecturer_id === $user->id,
+            'admin' => true,
+            'dosen' => $submission->assignment->course->lecturer_id === $user->id,
             'mahasiswa' => $submission->user_id === $user->id,
-            default     => false,
+            default => false,
         };
     }
 

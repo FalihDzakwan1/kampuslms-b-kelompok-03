@@ -26,9 +26,7 @@ class NewAssignmentNotification extends Notification implements ShouldQueue
     /** Lewati job bila tugasnya sudah dihapus sebelum worker sempat memproses. */
     public bool $deleteWhenMissingModels = true;
 
-    public function __construct(public Assignment $assignment)
-    {
-    }
+    public function __construct(public Assignment $assignment) {}
 
     public function via(object $notifiable): array
     {
@@ -38,13 +36,13 @@ class NewAssignmentNotification extends Notification implements ShouldQueue
     public function toDatabase(object $notifiable): array
     {
         return [
-            'type'          => 'assignment_published',
+            'type' => 'assignment_published',
             'assignment_id' => $this->assignment->id,
-            'course_id'     => $this->assignment->course_id,
-            'course_name'   => $this->assignment->course->name,
-            'title'         => $this->assignment->title,
-            'due_at'        => $this->assignment->due_at?->toIso8601String(),
-            'url'           => route('mahasiswa.assignments.show', $this->assignment, absolute: false),
+            'course_id' => $this->assignment->course_id,
+            'course_name' => $this->assignment->course->name,
+            'title' => $this->assignment->title,
+            'due_at' => $this->assignment->due_at?->toIso8601String(),
+            'url' => route('mahasiswa.assignments.show', $this->assignment, absolute: false),
         ];
     }
 
@@ -52,7 +50,7 @@ class NewAssignmentNotification extends Notification implements ShouldQueue
     {
         Log::error('Gagal menyimpan notifikasi tugas baru.', [
             'assignment_id' => $this->assignment->getKey(),
-            'error'         => $exception->getMessage(),
+            'error' => $exception->getMessage(),
         ]);
     }
 }
