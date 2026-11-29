@@ -34,7 +34,7 @@
 
                 <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
                     <span class="block text-xs text-gray-500 mb-1 uppercase tracking-wider">Terdaftar Sejak</span>
-                    <strong class="text-gray-800">{{ $user->created_at->format('d M Y') }}</strong>
+                    <strong class="text-gray-800">{{ $user->created_at->translatedFormat('d M Y') }}</strong>
                 </div>
             </div>
 

@@ -24,13 +24,13 @@ return new class extends Migration
             $table->unsignedTinyInteger('sks');
 
             $table->foreignId('lecturer_id')
-                  ->constrained('users')
-                  ->restrictOnDelete();
+                ->constrained('users')
+                ->restrictOnDelete();
 
             $table->enum('status', [
                 'draft',
                 'active',
-                'archived'
+                'archived',
             ])->default('draft');
 
             $table->timestamps();

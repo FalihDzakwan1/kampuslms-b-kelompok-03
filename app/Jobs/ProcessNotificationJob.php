@@ -17,6 +17,7 @@ class ProcessNotificationJob implements ShouldQueue
 
     // [ACCPT-JOB-TRIES-BACKOFF] Percobaan ulang 3x dengan jeda 10 detik
     public int $tries = 3;
+
     public int $backoff = 10;
 
     public function __construct(
@@ -37,7 +38,7 @@ class ProcessNotificationJob implements ShouldQueue
     {
         Log::error('Job ProcessNotificationJob gagal dan dicatat ke failed_jobs.', [
             'payload' => $this->payload,
-            'error'   => $exception?->getMessage(),
+            'error' => $exception?->getMessage(),
         ]);
     }
 }

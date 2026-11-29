@@ -31,13 +31,13 @@ trait HasFormattedFileSize
         }
 
         if ($bytes < 1024) {
-            return $bytes . ' B';
+            return $bytes.' B';
         }
 
         if ($bytes < 1024 * 1024) {
-            return number_format($bytes / 1024, 1) . ' KB';
+            return number_format($bytes / 1024, 1).' KB';
         }
 
-        return number_format($bytes / (1024 * 1024), 2) . ' MB';
+        return number_format($bytes / (1024 * 1024), 2).' MB';
     }
 }

@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\NotificationResource;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
-use App\Http\Resources\NotificationResource;
 
 class NotificationController extends Controller
 {

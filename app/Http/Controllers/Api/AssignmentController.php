@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Events\AssignmentPublished;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\AssignmentResource;
+use App\Http\Resources\SubmissionResource;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Submission;
-use App\Http\Resources\AssignmentResource;
-use App\Http\Resources\SubmissionResource;
 use Illuminate\Http\Request;
 
 class AssignmentController extends Controller

@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Events\GradeGiven;
 use App\Http\Controllers\Controller;
-use App\Models\Submission;
-use App\Models\Grade;
 use App\Http\Resources\GradeResource;
+use App\Models\Grade;
+use App\Models\Submission;
 use Illuminate\Http\Request;
 
 class GradeController extends Controller
@@ -30,9 +30,9 @@ class GradeController extends Controller
         );
 
         $maxScore = $submission->assignment->max_score ?? 100;
-        
+
         $validated = $request->validate([
-            'score' => 'required|numeric|min:0|max:' . $maxScore,
+            'score' => 'required|numeric|min:0|max:'.$maxScore,
             'feedback' => 'nullable|string|max:2000',
         ]);
 

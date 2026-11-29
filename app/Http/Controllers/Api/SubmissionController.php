@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\SubmissionResource;
 use App\Models\Assignment;
 use App\Models\Submission;
-use App\Http\Resources\SubmissionResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -38,7 +38,7 @@ class SubmissionController extends Controller
         // Cek apakah terlambat sebelum menyimpan berkas ke disk
         $isLate = $assignment->due_at && now()->gt($assignment->due_at);
 
-        if ($isLate && !$assignment->allow_late) {
+        if ($isLate && ! $assignment->allow_late) {
             return response()->json([
                 'message' => 'Batas waktu pengumpulan sudah lewat dan tugas ini tidak mengizinkan keterlambatan.',
             ], 422);
@@ -60,15 +60,15 @@ class SubmissionController extends Controller
         $submission = Submission::updateOrCreate(
             [
                 'assignment_id' => $assignment->id,
-                'user_id'       => $user->id,
+                'user_id' => $user->id,
             ],
             [
-                'file_path'     => $path,
+                'file_path' => $path,
                 'original_name' => $file->getClientOriginalName(),
-                'file_size'     => $file->getSize(),
-                'note'          => $validated['note'] ?? null,
-                'submitted_at'  => now(),
-                'is_late'       => $isLate,
+                'file_size' => $file->getSize(),
+                'note' => $validated['note'] ?? null,
+                'submitted_at' => now(),
+                'is_late' => $isLate,
             ]
         );
 

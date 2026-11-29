@@ -27,12 +27,12 @@ class CoursePolicy
     public function view(User $user, Course $course): bool
     {
         return match ($user->role) {
-            'admin'     => true,
-            'dosen'     => $course->lecturer_id === $user->id,
+            'admin' => true,
+            'dosen' => $course->lecturer_id === $user->id,
             'mahasiswa' => $course->students()
-                               ->where('users.id', $user->id)
-                               ->exists(),
-            default     => false,
+                ->where('users.id', $user->id)
+                ->exists(),
+            default => false,
         };
     }
 
@@ -54,7 +54,7 @@ class CoursePolicy
         return $user->role === 'admin';
     }
 
-    /** 
+    /**
      * Kelola Enrollment.
      * Admin: Boleh semua.
      * Dosen: Boleh jika itu mata kuliahnya sendiri.

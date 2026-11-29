@@ -2,17 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Course;
-use App\Models\User;
-use Illuminate\Http\Request;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
+use App\Models\Course;
+use App\Models\User;
+use App\Services\DashboardCacheService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class CourseController extends Controller
 {
-
-
     /*
     |--------------------------------------------------------------------------
     | Menampilkan daftar mata kuliah
@@ -27,7 +26,7 @@ class CourseController extends Controller
         $courses = Course::query()
             ->with('lecturer')
             ->withCount(['materials', 'assignments'])
-            
+
             // Filter Keamanan Berdasarkan Peran (Collection-Level IDOR Protection)
             ->when($authUser->role === 'dosen', function ($query) use ($authUser) {
                 // Dosen hanya melihat MK miliknya
@@ -42,37 +41,33 @@ class CourseController extends Controller
 
             ->when(
                 $request->filled('q'),
-                fn ($query) =>
-                    $query->where(function ($q) use ($request) {
+                fn ($query) => $query->where(function ($q) use ($request) {
 
-                        $q->where(
-                            'name',
-                            'like',
-                            '%' . $request->q . '%'
-                        )
+                    $q->where(
+                        'name',
+                        'like',
+                        '%'.$request->q.'%'
+                    )
                         ->orWhere(
                             'code',
                             'like',
-                            '%' . $request->q . '%'
+                            '%'.$request->q.'%'
                         );
 
-                    })
+                })
             )
 
             ->when(
                 $request->filled('status'),
-                fn ($query) =>
-                    $query->where(
-                        'status',
-                        $request->status
-                    )
+                fn ($query) => $query->where(
+                    'status',
+                    $request->status
+                )
             )
 
             ->latest()
             ->paginate(15)
             ->withQueryString();
-
-
 
         return view(
             'courses.index',
@@ -80,10 +75,6 @@ class CourseController extends Controller
         );
 
     }
-
-
-
-
 
     /*
     |--------------------------------------------------------------------------
@@ -98,17 +89,16 @@ class CourseController extends Controller
     public function show(Course $course)
     {
         // Pengecekan Otorisasi Berdasarkan Policy
-        \Illuminate\Support\Facades\Gate::authorize('view', $course);
+        Gate::authorize('view', $course);
 
         $course->load([
             'lecturer',
             'materials.uploader',
             // No. 7: sertakan relasi grade sekaligus agar rekap tidak lazy-load
             // Saring kueri agar mahasiswa HANYA memuat submission miliknya sendiri (mencegah information disclosure)
-            'assignments' => fn ($q) =>
-                auth()->user()?->role === 'mahasiswa'
+            'assignments' => fn ($q) => auth()->user()?->role === 'mahasiswa'
                     ? $q->where('status', 'published')->with([
-                        'submissions' => fn ($sq) => $sq->where('user_id', auth()->id())->with('grade')
+                        'submissions' => fn ($sq) => $sq->where('user_id', auth()->id())->with('grade'),
                     ])
                     : $q->with(['submissions.grade']),
         ]);
@@ -119,39 +109,40 @@ class CourseController extends Controller
         // Eager loading bertingkat 'assignments.submissions.grade' dan 'materials.uploader'
         // memastikan halaman rekap nilai hanya menjalankan 6–9 query (jauh di bawah batas 15 query).
         $rekap = null;
-        $user  = auth()->user();
+        $user = auth()->user();
 
         if ($user->role === 'dosen') {
             // Dosen: rekap semua submission tiap tugas di MK ini
             $rekap = $course->assignments->map(function ($assignment) {
                 $submissions = $assignment->submissions;
-                $graded      = $submissions->filter(fn ($s) => $s->grade !== null);
-                $avgScore    = $graded->isNotEmpty()
+                $graded = $submissions->filter(fn ($s) => $s->grade !== null);
+                $avgScore = $graded->isNotEmpty()
                     ? round($graded->avg(fn ($s) => $s->grade->score), 1)
                     : null;
 
                 return [
                     'assignment' => $assignment,
-                    'total'      => $submissions->count(),
-                    'graded'     => $graded->count(),
-                    'avg_score'  => $avgScore,
-                    'max_score'  => $assignment->max_score ?? 100,
+                    'total' => $submissions->count(),
+                    'graded' => $graded->count(),
+                    'avg_score' => $avgScore,
+                    'max_score' => $assignment->max_score ?? 100,
                 ];
             });
         } elseif ($user->role === 'mahasiswa') {
             // Mahasiswa: rekap submission miliknya di MK ini
             $mySubmissions = $course->assignments->map(function ($assignment) use ($user) {
                 $sub = $assignment->submissions->firstWhere('user_id', $user->id);
+
                 return [
                     'assignment' => $assignment,
                     'submission' => $sub,
-                    'grade'      => $sub?->grade,
+                    'grade' => $sub?->grade,
                 ];
             })->filter(fn ($row) => $row['submission'] !== null)->values();
 
             $totalCollected = $mySubmissions->count();
-            $totalGraded    = $mySubmissions->filter(fn ($r) => $r['grade'] !== null)->count();
-            $avgScore       = $totalGraded > 0
+            $totalGraded = $mySubmissions->filter(fn ($r) => $r['grade'] !== null)->count();
+            $avgScore = $totalGraded > 0
                 ? round(
                     $mySubmissions->filter(fn ($r) => $r['grade'] !== null)
                         ->avg(fn ($r) => $r['grade']->score),
@@ -170,13 +161,13 @@ class CourseController extends Controller
         $user = auth()->user();
         abort_unless($user->role === 'mahasiswa', 403, 'Hanya mahasiswa yang dapat bergabung dengan mata kuliah.');
 
-        if (!$course->students()->where('users.id', $user->id)->exists()) {
+        if (! $course->students()->where('users.id', $user->id)->exists()) {
             $course->students()->attach($user->id, ['enrolled_at' => now()]);
-            \App\Services\DashboardCacheService::clearGlobalStats();
+            DashboardCacheService::clearGlobalStats();
         }
 
         return redirect()->route('mahasiswa.courses.show', $course)
-            ->with('success', 'Selamat! Anda berhasil terdaftar di mata kuliah ' . $course->name . '.');
+            ->with('success', 'Selamat! Anda berhasil terdaftar di mata kuliah '.$course->name.'.');
     }
 
     /*
@@ -224,12 +215,12 @@ class CourseController extends Controller
         $student = User::findOrFail($request->user_id);
         abort_unless($student->role === 'mahasiswa', 422, 'Hanya mahasiswa yang bisa didaftarkan.');
 
-        if (!$course->students()->where('users.id', $student->id)->exists()) {
+        if (! $course->students()->where('users.id', $student->id)->exists()) {
             $course->students()->attach($student->id, ['enrolled_at' => now()]);
-            \App\Services\DashboardCacheService::clearGlobalStats();
+            DashboardCacheService::clearGlobalStats();
         }
 
-        return back()->with('success', $student->name . ' berhasil ditambahkan ke mata kuliah ' . $course->name . '.');
+        return back()->with('success', $student->name.' berhasil ditambahkan ke mata kuliah '.$course->name.'.');
     }
 
     public function unenroll(Course $course, User $student)
@@ -239,14 +230,10 @@ class CourseController extends Controller
         Gate::authorize('manageEnrollments', $course);
 
         $course->students()->detach($student->id);
-        \App\Services\DashboardCacheService::clearGlobalStats();
+        DashboardCacheService::clearGlobalStats();
 
-        return back()->with('success', $student->name . ' berhasil dikeluarkan dari mata kuliah.');
+        return back()->with('success', $student->name.' berhasil dikeluarkan dari mata kuliah.');
     }
-
-
-
-
 
     /*
     |--------------------------------------------------------------------------
@@ -263,18 +250,12 @@ class CourseController extends Controller
             'dosen'
         )->get();
 
-
-
         return view(
             'courses.create',
             compact('lecturers')
         );
 
     }
-
-
-
-
 
     /*
     |--------------------------------------------------------------------------
@@ -284,27 +265,20 @@ class CourseController extends Controller
 
     public function store(
         StoreCourseRequest $request
-    )
-    {
+    ) {
         Gate::authorize('create', Course::class);
 
         Course::create(
             $request->validated()
         );
 
-
-
-        return redirect()->route(auth()->user()->role . '.courses.index')
+        return redirect()->route(auth()->user()->role.'.courses.index')
             ->with(
                 'success',
                 'Mata kuliah berhasil ditambahkan.'
             );
 
     }
-
-
-
-
 
     /*
     |--------------------------------------------------------------------------
@@ -326,7 +300,6 @@ class CourseController extends Controller
             'dosen'
         )->get();
 
-
         return view(
             'courses.edit',
             compact(
@@ -346,20 +319,15 @@ class CourseController extends Controller
     public function update(
         UpdateCourseRequest $request,
         Course $course
-    )
-    {
+    ) {
         Gate::authorize('update', $course);
-
-
 
         $course->update(
             $request->validated()
         );
 
-
-
         return redirect()
-            ->route(auth()->user()->role . '.courses.show', $course)
+            ->route(auth()->user()->role.'.courses.show', $course)
             ->with(
                 'success',
                 'Mata kuliah berhasil diperbarui.'
@@ -374,23 +342,16 @@ class CourseController extends Controller
 
     public function destroy(
         Course $course
-    )
-    {
+    ) {
         Gate::authorize('delete', $course);
-
-
 
         $course->delete();
 
-
-
-        return redirect()->route(auth()->user()->role . '.courses.index')
+        return redirect()->route(auth()->user()->role.'.courses.index')
             ->with(
                 'success',
                 'Mata kuliah berhasil dihapus.'
             );
 
     }
-
-
 }

@@ -19,6 +19,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use RuntimeException;
 use Tests\TestCase;
@@ -58,14 +59,14 @@ class NotificationQueueTest extends TestCase
     private function makeAssignment(Course $course, string $status = 'published'): Assignment
     {
         return Assignment::create([
-            'course_id'    => $course->id,
-            'created_by'   => $course->lecturer_id,
-            'title'        => 'Tugas Notifikasi',
+            'course_id' => $course->id,
+            'created_by' => $course->lecturer_id,
+            'title' => 'Tugas Notifikasi',
             'instructions' => 'Kerjakan.',
-            'due_at'       => now()->addDays(3),
-            'max_score'    => 100,
-            'allow_late'   => true,
-            'status'       => $status,
+            'due_at' => now()->addDays(3),
+            'max_score' => 100,
+            'allow_late' => true,
+            'status' => $status,
         ]);
     }
 
@@ -73,22 +74,22 @@ class NotificationQueueTest extends TestCase
     {
         return Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
-            'file_path'     => 'submissions/uji.pdf',
+            'user_id' => $student->id,
+            'file_path' => 'submissions/uji.pdf',
             'original_name' => 'uji.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
     }
 
     private function assignmentPayload(string $status): array
     {
         return [
-            'title'        => 'Tugas Baru Notifikasi',
+            'title' => 'Tugas Baru Notifikasi',
             'instructions' => 'Kerjakan soal.',
-            'due_at'       => now()->addWeek()->toDateTimeString(),
-            'status'       => $status,
+            'due_at' => now()->addWeek()->toDateTimeString(),
+            'status' => $status,
         ];
     }
 
@@ -98,10 +99,10 @@ class NotificationQueueTest extends TestCase
 
     public function test_tugas_published_mengirim_notifikasi_ke_semua_mahasiswa_mk_saja(): void
     {
-        $dosen   = $this->makeUser('dosen');
-        $course  = $this->makeCourse($dosen);
-        $mhsA    = $this->makeUser('mahasiswa');
-        $mhsB    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $course = $this->makeCourse($dosen);
+        $mhsA = $this->makeUser('mahasiswa');
+        $mhsB = $this->makeUser('mahasiswa');
         $mhsLuar = $this->makeUser('mahasiswa');
         $this->enroll($course, $mhsA);
         $this->enroll($course, $mhsB);
@@ -129,7 +130,7 @@ class NotificationQueueTest extends TestCase
     {
         Event::fake([AssignmentPublished::class]);
 
-        $dosen  = $this->makeUser('dosen');
+        $dosen = $this->makeUser('dosen');
         $course = $this->makeCourse($dosen);
 
         // 1. Dibuat sebagai draft: tidak ada event.
@@ -157,8 +158,8 @@ class NotificationQueueTest extends TestCase
     {
         Queue::fake();
 
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
 
@@ -180,9 +181,9 @@ class NotificationQueueTest extends TestCase
 
     public function test_pemberian_nilai_mengirim_notifikasi_hanya_ke_pemilik_submission(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhsA   = $this->makeUser('mahasiswa');
-        $mhsB   = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhsA = $this->makeUser('mahasiswa');
+        $mhsB = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhsA);
         $this->enroll($course, $mhsB);
@@ -206,8 +207,8 @@ class NotificationQueueTest extends TestCase
 
     public function test_payload_notifikasi_nilai_tidak_memuat_nilai_atau_feedback(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
         $submission = $this->makeSubmission($this->makeAssignment($course), $mhs);
@@ -227,8 +228,8 @@ class NotificationQueueTest extends TestCase
 
     public function test_memperbarui_nilai_mengirim_notifikasi_dengan_penanda_pembaruan(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
         $submission = $this->makeSubmission($this->makeAssignment($course), $mhs);
@@ -245,8 +246,8 @@ class NotificationQueueTest extends TestCase
     {
         Queue::fake();
 
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
         $submission = $this->makeSubmission($this->makeAssignment($course), $mhs);
@@ -264,10 +265,10 @@ class NotificationQueueTest extends TestCase
     {
         Event::fake([GradeGiven::class]);
 
-        $dosen      = $this->makeUser('dosen');
-        $dosenLain  = $this->makeUser('dosen');
-        $mhs        = $this->makeUser('mahasiswa');
-        $course     = $this->makeCourse($dosen);
+        $dosen = $this->makeUser('dosen');
+        $dosenLain = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
+        $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
         $submission = $this->makeSubmission($this->makeAssignment($course), $mhs);
 
@@ -284,19 +285,19 @@ class NotificationQueueTest extends TestCase
 
     public function test_api_membuat_tugas_published_dan_memberi_nilai_memicu_notifikasi(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
 
         Sanctum::actingAs($dosen);
 
         $this->postJson('/api/v1/assignments', [
-            'course_id'    => $course->id,
-            'title'        => 'Tugas Lewat API',
+            'course_id' => $course->id,
+            'title' => 'Tugas Lewat API',
             'instructions' => 'Kerjakan.',
-            'due_at'       => now()->addWeek()->toDateTimeString(),
-            'status'       => 'published',
+            'due_at' => now()->addWeek()->toDateTimeString(),
+            'status' => 'published',
         ])->assertCreated();
 
         $this->assertSame(1, $mhs->notifications()->count());
@@ -316,18 +317,18 @@ class NotificationQueueTest extends TestCase
 
     public function test_listener_dan_notification_berjalan_asinkron_dengan_tries_dan_backoff(): void
     {
-        $assignment = new Assignment();
-        $grade      = new Grade();
+        $assignment = new Assignment;
+        $grade = new Grade;
 
         $objects = [
-            new SendAssignmentNotification(),
-            new SendGradeNotification(),
+            new SendAssignmentNotification,
+            new SendGradeNotification,
             new NewAssignmentNotification($assignment),
             new GradeGivenNotification($grade),
         ];
 
         foreach ($objects as $object) {
-            $this->assertInstanceOf(ShouldQueue::class, $object, get_class($object) . ' harus implements ShouldQueue.');
+            $this->assertInstanceOf(ShouldQueue::class, $object, get_class($object).' harus implements ShouldQueue.');
             $this->assertSame(3, $object->tries);
             $this->assertSame(10, $object->backoff);
         }
@@ -335,8 +336,8 @@ class NotificationQueueTest extends TestCase
 
     public function test_method_failed_mencatat_log_saat_job_gagal(): void
     {
-        $dosen      = $this->makeUser('dosen');
-        $course     = $this->makeCourse($dosen);
+        $dosen = $this->makeUser('dosen');
+        $course = $this->makeCourse($dosen);
         $assignment = $this->makeAssignment($course);
 
         Log::shouldReceive('error')
@@ -345,7 +346,7 @@ class NotificationQueueTest extends TestCase
                 fn ($ctx) => $ctx['assignment_id'] === $assignment->id && $ctx['error'] === 'Boom'
             ));
 
-        (new SendAssignmentNotification())->failed(
+        (new SendAssignmentNotification)->failed(
             new AssignmentPublished($assignment),
             new RuntimeException('Boom')
         );
@@ -359,11 +360,11 @@ class NotificationQueueTest extends TestCase
     {
         $mhs = $this->makeUser('mahasiswa');
         $notif = $mhs->notifications()->create([
-            'id'      => (string) \Illuminate\Support\Str::uuid(),
-            'type'    => NewAssignmentNotification::class,
-            'data'    => [
+            'id' => (string) Str::uuid(),
+            'type' => NewAssignmentNotification::class,
+            'data' => [
                 'title' => 'Tugas Uji',
-                'url'   => '/mahasiswa/courses',
+                'url' => '/mahasiswa/courses',
             ],
             'read_at' => null,
         ]);
@@ -379,11 +380,11 @@ class NotificationQueueTest extends TestCase
     {
         $mhs = $this->makeUser('mahasiswa');
         $notif = $mhs->notifications()->create([
-            'id'      => (string) \Illuminate\Support\Str::uuid(),
-            'type'    => NewAssignmentNotification::class,
-            'data'    => [
+            'id' => (string) Str::uuid(),
+            'type' => NewAssignmentNotification::class,
+            'data' => [
                 'title' => 'Tugas Phishing Palsu',
-                'url'   => 'https://evil-phishing-site.test/login',
+                'url' => 'https://evil-phishing-site.test/login',
             ],
             'read_at' => null,
         ]);
@@ -402,11 +403,11 @@ class NotificationQueueTest extends TestCase
         $mhsB = $this->makeUser('mahasiswa');
 
         $notifA = $mhsA->notifications()->create([
-            'id'      => (string) \Illuminate\Support\Str::uuid(),
-            'type'    => NewAssignmentNotification::class,
-            'data'    => [
+            'id' => (string) Str::uuid(),
+            'type' => NewAssignmentNotification::class,
+            'data' => [
                 'title' => 'Notif Mahasiswa A',
-                'url'   => '/mahasiswa/courses',
+                'url' => '/mahasiswa/courses',
             ],
             'read_at' => null,
         ]);

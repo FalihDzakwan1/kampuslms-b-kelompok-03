@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Course;
+use App\Http\Resources\AssignmentResource;
 use App\Http\Resources\CourseResource;
 use App\Http\Resources\MaterialResource;
-use App\Http\Resources\AssignmentResource;
 use App\Models\Assignment;
+use App\Models\Course;
 use App\Models\Material;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -25,13 +25,10 @@ class CourseController extends Controller
 
         $query = Course::query()
             ->with('lecturer')
-            ->when($user->role === 'dosen', fn ($q) =>
-                $q->where('lecturer_id', $user->id)
+            ->when($user->role === 'dosen', fn ($q) => $q->where('lecturer_id', $user->id)
             )
-            ->when($user->role === 'mahasiswa', fn ($q) =>
-                $q->whereHas('students', fn ($sub) =>
-                    $sub->where('users.id', $user->id)
-                )
+            ->when($user->role === 'mahasiswa', fn ($q) => $q->whereHas('students', fn ($sub) => $sub->where('users.id', $user->id)
+            )
             );
 
         return CourseResource::collection($query->paginate($request->get('per_page', 15)));
@@ -82,11 +79,9 @@ class CourseController extends Controller
 
         $query = $course->assignments()
             ->with('creator')
-            ->when($user->role === 'mahasiswa', fn ($q) =>
-                $q->where('status', 'published')
+            ->when($user->role === 'mahasiswa', fn ($q) => $q->where('status', 'published')
             )
-            ->when($user->role !== 'mahasiswa' && $request->filled('status'), fn ($q) =>
-                $q->where('status', $request->status)
+            ->when($user->role !== 'mahasiswa' && $request->filled('status'), fn ($q) => $q->where('status', $request->status)
             );
 
         return AssignmentResource::collection($query->paginate($request->get('per_page', 15)));

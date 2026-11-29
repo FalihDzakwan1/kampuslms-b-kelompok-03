@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Assignment;
 use App\Models\Course;
-use App\Models\Grade;
 use App\Models\Material;
 use App\Models\Submission;
 use App\Models\User;
@@ -33,7 +32,7 @@ class PaginationAndDashboardCacheTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $dosen = User::factory()->create(['role' => 'dosen']);
-        $mhs   = User::factory()->create(['role' => 'mahasiswa']);
+        $mhs = User::factory()->create(['role' => 'mahasiswa']);
 
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $course->students()->attach($mhs->id, ['enrolled_at' => now()]);
@@ -67,12 +66,12 @@ class PaginationAndDashboardCacheTest extends TestCase
 
         // 4. Daftar Materi (materials.index)
         Material::create([
-            'course_id'   => $course->id,
+            'course_id' => $course->id,
             'uploaded_by' => $dosen->id,
-            'title'       => 'Materi Uji',
+            'title' => 'Materi Uji',
             'description' => 'Deskripsi materi uji',
-            'type'        => 'link',
-            'external_url'=> 'https://example.com',
+            'type' => 'link',
+            'external_url' => 'https://example.com',
         ]);
         $respMaterials = $this->actingAs($dosen)->get(route('dosen.courses.materials.index', $course));
         $respMaterials->assertOk();
@@ -84,12 +83,12 @@ class PaginationAndDashboardCacheTest extends TestCase
 
         // 5. Daftar Tugas (assignments.index)
         $assignment = Assignment::create([
-            'course_id'   => $course->id,
-            'created_by'  => $dosen->id,
-            'title'       => 'Tugas Uji',
-            'instructions'=> 'Kerjakan.',
-            'due_at'      => now()->addDays(3),
-            'status'      => 'published',
+            'course_id' => $course->id,
+            'created_by' => $dosen->id,
+            'title' => 'Tugas Uji',
+            'instructions' => 'Kerjakan.',
+            'due_at' => now()->addDays(3),
+            'status' => 'published',
         ]);
         $respAssignments = $this->actingAs($dosen)->get(route('dosen.courses.assignments.index', $course));
         $respAssignments->assertOk();
@@ -102,12 +101,12 @@ class PaginationAndDashboardCacheTest extends TestCase
         // 6. Riwayat Pengumpulan Tugas (submissions.index)
         $submission = Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $mhs->id,
-            'file_path'     => 'submissions/test.pdf',
+            'user_id' => $mhs->id,
+            'file_path' => 'submissions/test.pdf',
             'original_name' => 'test.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
         $respSubmissions = $this->actingAs($mhs)->get(route('mahasiswa.submissions.index'));
         $respSubmissions->assertOk();
@@ -138,7 +137,7 @@ class PaginationAndDashboardCacheTest extends TestCase
 
         Course::factory()->count(3)->create([
             'lecturer_id' => $dosen->id,
-            'status'      => 'active',
+            'status' => 'active',
         ]);
 
         $this->assertFalse(Cache::has(DashboardCacheService::CACHE_KEY_GLOBAL_STATS));
@@ -172,12 +171,12 @@ class PaginationAndDashboardCacheTest extends TestCase
 
         // 2. Buat course baru -> cache harus otomatis terhapus
         $course = Course::create([
-            'code'        => 'IF101',
-            'name'        => 'Pemrograman Web',
+            'code' => 'IF101',
+            'name' => 'Pemrograman Web',
             'description' => 'Mata kuliah web.',
-            'sks'         => 3,
+            'sks' => 3,
             'lecturer_id' => $dosen->id,
-            'status'      => 'active',
+            'status' => 'active',
         ]);
         $this->assertFalse(
             Cache::has(DashboardCacheService::CACHE_KEY_GLOBAL_STATS),
@@ -222,12 +221,12 @@ class PaginationAndDashboardCacheTest extends TestCase
 
         // Buat materi -> cache terhapus
         $mat = Material::create([
-            'course_id'   => $course->id,
+            'course_id' => $course->id,
             'uploaded_by' => $dosen->id,
-            'title'       => 'Materi Cache Invalidation',
+            'title' => 'Materi Cache Invalidation',
             'description' => 'Deskripsi materi pengujian',
-            'type'        => 'link',
-            'external_url'=> 'https://example.com',
+            'type' => 'link',
+            'external_url' => 'https://example.com',
         ]);
         $this->assertFalse(Cache::has(DashboardCacheService::CACHE_KEY_GLOBAL_STATS));
 
@@ -237,12 +236,12 @@ class PaginationAndDashboardCacheTest extends TestCase
 
         // Buat assignment -> cache terhapus
         $ass = Assignment::create([
-            'course_id'   => $course->id,
-            'created_by'  => $dosen->id,
-            'title'       => 'Tugas Cache Invalidation',
-            'instructions'=> 'Kerjakan soal.',
-            'due_at'      => now()->addDays(4),
-            'status'      => 'published',
+            'course_id' => $course->id,
+            'created_by' => $dosen->id,
+            'title' => 'Tugas Cache Invalidation',
+            'instructions' => 'Kerjakan soal.',
+            'due_at' => now()->addDays(4),
+            'status' => 'published',
         ]);
         $this->assertFalse(Cache::has(DashboardCacheService::CACHE_KEY_GLOBAL_STATS));
 

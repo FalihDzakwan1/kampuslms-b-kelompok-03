@@ -20,12 +20,12 @@ class MaterialPolicy
     public function viewAny(User $user, Course $course): bool
     {
         return match ($user->role) {
-            'admin'     => true,
-            'dosen'     => $course->lecturer_id === $user->id,
+            'admin' => true,
+            'dosen' => $course->lecturer_id === $user->id,
             'mahasiswa' => $course->students()
-                               ->where('users.id', $user->id)
-                               ->exists(),
-            default     => false,
+                ->where('users.id', $user->id)
+                ->exists(),
+            default => false,
         };
     }
 
@@ -39,13 +39,13 @@ class MaterialPolicy
     public function view(User $user, Material $material): bool
     {
         return match ($user->role) {
-            'admin'     => true,
-            'dosen'     => $material->course->lecturer_id === $user->id,
+            'admin' => true,
+            'dosen' => $material->course->lecturer_id === $user->id,
             'mahasiswa' => $material->course
-                               ->students()
-                               ->where('users.id', $user->id)
-                               ->exists(),
-            default     => false,
+                ->students()
+                ->where('users.id', $user->id)
+                ->exists(),
+            default => false,
         };
     }
 

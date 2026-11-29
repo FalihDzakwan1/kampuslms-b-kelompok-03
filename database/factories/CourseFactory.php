@@ -2,24 +2,23 @@
 
 namespace Database\Factories;
 
-use App\Models\User;
 use App\Models\Course;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class CourseFactory extends Factory
 {
     protected $model = Course::class;
 
-
     public function definition(): array
     {
         return [
-            'code' => 'SI' . fake()->unique()->numerify('#######'),
+            'code' => 'SI'.fake()->unique()->numerify('#######'),
 
             'name' => fake()->randomElement([
                 'Basis Data',
                 'Pemrograman Web',
-                'Jaringan Komputer'
+                'Jaringan Komputer',
             ]),
 
             'description' => fake()->sentence(),
@@ -27,8 +26,8 @@ class CourseFactory extends Factory
             'sks' => fake()->numberBetween(2, 4),
 
             'lecturer_id' => User::where('role', 'dosen')
-                     ->inRandomOrder()
-                     ->first()?->id,
+                ->inRandomOrder()
+                ->first()?->id,
 
             'status' => 'active',
         ];

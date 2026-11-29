@@ -23,15 +23,14 @@ class AssignmentController extends Controller
         $assignments = $course->assignments()
             ->with('course')
             ->withCount('submissions')
-            ->when(auth()->user()->role === 'mahasiswa', fn ($q) =>
-                $q->where('status', 'published')
+            ->when(auth()->user()->role === 'mahasiswa', fn ($q) => $q->where('status', 'published')
             )
             ->latest()
             ->paginate(15)
             ->withQueryString();
 
         return view('assignments.index', [
-            'course'      => $course,
+            'course' => $course,
             'assignments' => $assignments,
         ]);
     }
@@ -56,16 +55,16 @@ class AssignmentController extends Controller
         Gate::authorize('create', [Assignment::class, $course]);
 
         $validated = $request->validate([
-            'title'        => 'required|string|max:255',
+            'title' => 'required|string|max:255',
             'instructions' => 'required|string',
-            'due_at'       => 'required|date',
-            'max_score'    => 'nullable|integer|between:1,100',
-            'allow_late'   => 'nullable|boolean',
-            'status'       => 'required|in:draft,published',
+            'due_at' => 'required|date',
+            'max_score' => 'nullable|integer|between:1,100',
+            'allow_late' => 'nullable|boolean',
+            'status' => 'required|in:draft,published',
         ]);
 
         $validated['created_by'] = auth()->id();
-        $validated['max_score']  = $validated['max_score'] ?? 100;
+        $validated['max_score'] = $validated['max_score'] ?? 100;
         $validated['allow_late'] = $request->has('allow_late') ? $request->boolean('allow_late') : true;
 
         $assignment = $course->assignments()->create($validated);
@@ -76,10 +75,9 @@ class AssignmentController extends Controller
         }
 
         return redirect()
-            ->route(auth()->user()->role . '.courses.assignments.index', $course)
+            ->route(auth()->user()->role.'.courses.assignments.index', $course)
             ->with('success', 'Tugas berhasil ditambahkan.');
     }
-
 
     /**
      * Detail satu tugas.
@@ -140,12 +138,12 @@ class AssignmentController extends Controller
         Gate::authorize('update', $assignment);
 
         $validated = $request->validate([
-            'title'        => 'required|string|max:255',
+            'title' => 'required|string|max:255',
             'instructions' => 'required|string',
-            'due_at'       => 'required|date',
-            'max_score'    => 'nullable|integer|between:1,100',
-            'allow_late'   => 'nullable|boolean',
-            'status'       => 'required|in:draft,published',
+            'due_at' => 'required|date',
+            'max_score' => 'nullable|integer|between:1,100',
+            'allow_late' => 'nullable|boolean',
+            'status' => 'required|in:draft,published',
         ]);
 
         if ($request->has('allow_late')) {
@@ -161,7 +159,7 @@ class AssignmentController extends Controller
         }
 
         return redirect()
-            ->route(auth()->user()->role . '.assignments.show', $assignment)
+            ->route(auth()->user()->role.'.assignments.show', $assignment)
             ->with('success', 'Tugas berhasil diperbarui.');
     }
 
@@ -179,7 +177,7 @@ class AssignmentController extends Controller
         $assignment->delete();
 
         return redirect()
-            ->route(auth()->user()->role . '.courses.assignments.index', $course)
+            ->route(auth()->user()->role.'.courses.assignments.index', $course)
             ->with('success', 'Tugas berhasil dihapus.');
     }
 }

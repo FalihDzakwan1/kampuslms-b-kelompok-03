@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Assignment;
 use App\Models\Course;
+use App\Models\Grade;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -52,14 +53,14 @@ class AuthorizationTest extends TestCase
     private function makeAssignment(Course $course): Assignment
     {
         return Assignment::create([
-            'course_id'    => $course->id,
-            'created_by'   => $course->lecturer_id,
-            'title'        => 'Tugas Uji',
+            'course_id' => $course->id,
+            'created_by' => $course->lecturer_id,
+            'title' => 'Tugas Uji',
             'instructions' => 'Kerjakan soal uji.',
-            'due_at'       => now()->addDays(3),
-            'max_score'    => 100,
-            'allow_late'   => true,
-            'status'       => 'published',
+            'due_at' => now()->addDays(3),
+            'max_score' => 100,
+            'allow_late' => true,
+            'status' => 'published',
         ]);
     }
 
@@ -67,12 +68,12 @@ class AuthorizationTest extends TestCase
     {
         return Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
-            'file_path'     => 'submissions/uji.pdf',
+            'user_id' => $student->id,
+            'file_path' => 'submissions/uji.pdf',
             'original_name' => 'uji.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
     }
 
@@ -113,7 +114,7 @@ class AuthorizationTest extends TestCase
 
     public function test_dosen_dapat_melihat_mata_kuliah_miliknya(): void
     {
-        $dosen  = $this->makeUser('dosen');
+        $dosen = $this->makeUser('dosen');
         $course = $this->makeCourse($dosen);
 
         $this->actingAs($dosen)
@@ -123,8 +124,8 @@ class AuthorizationTest extends TestCase
 
     public function test_dosen_tidak_dapat_melihat_mata_kuliah_dosen_lain(): void
     {
-        $dosenA  = $this->makeUser('dosen');
-        $dosenB  = $this->makeUser('dosen');
+        $dosenA = $this->makeUser('dosen');
+        $dosenB = $this->makeUser('dosen');
         $courseB = $this->makeCourse($dosenB);
 
         $this->actingAs($dosenA)
@@ -134,8 +135,8 @@ class AuthorizationTest extends TestCase
 
     public function test_dosen_tidak_dapat_menambah_materi_di_mata_kuliah_dosen_lain(): void
     {
-        $dosenA  = $this->makeUser('dosen');
-        $dosenB  = $this->makeUser('dosen');
+        $dosenA = $this->makeUser('dosen');
+        $dosenB = $this->makeUser('dosen');
         $courseB = $this->makeCourse($dosenB);
 
         $this->actingAs($dosenA)
@@ -145,8 +146,8 @@ class AuthorizationTest extends TestCase
 
     public function test_dosen_dapat_mengelola_peserta_mata_kuliah_sendiri_tetapi_tidak_milik_lain(): void
     {
-        $dosenA  = $this->makeUser('dosen');
-        $dosenB  = $this->makeUser('dosen');
+        $dosenA = $this->makeUser('dosen');
+        $dosenB = $this->makeUser('dosen');
         $courseA = $this->makeCourse($dosenA);
         $courseB = $this->makeCourse($dosenB);
 
@@ -165,8 +166,8 @@ class AuthorizationTest extends TestCase
 
     public function test_mahasiswa_terdaftar_dapat_melihat_mata_kuliahnya(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
 
@@ -177,8 +178,8 @@ class AuthorizationTest extends TestCase
 
     public function test_mahasiswa_tidak_dapat_melihat_mata_kuliah_yang_tidak_diikuti(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
 
         $this->actingAs($mhs)
@@ -188,8 +189,8 @@ class AuthorizationTest extends TestCase
 
     public function test_daftar_mata_kuliah_mahasiswa_hanya_berisi_yang_diikuti(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $diikuti = $this->makeCourse($dosen, ['name' => 'MK-DIIKUTI-QWERTY']);
         $this->makeCourse($dosen, ['name' => 'MK-ASING-ZXCVBN']);
         $this->enroll($diikuti, $mhs);
@@ -207,8 +208,8 @@ class AuthorizationTest extends TestCase
 
     public function test_mahasiswa_tidak_dapat_mendaftarkan_dirinya_sendiri_ke_mata_kuliah(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->makeAssignment($course);
 
@@ -224,7 +225,7 @@ class AuthorizationTest extends TestCase
 
         $this->assertDatabaseMissing('course_user', [
             'course_id' => $course->id,
-            'user_id'   => $mhs->id,
+            'user_id' => $mhs->id,
         ]);
 
         // Materi & tugas MK tersebut tetap tertutup.
@@ -237,7 +238,7 @@ class AuthorizationTest extends TestCase
     {
         $dosenA = $this->makeUser('dosen');
         $dosenB = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosenA);
 
         $this->actingAs($dosenB)
@@ -260,8 +261,8 @@ class AuthorizationTest extends TestCase
 
     public function test_mahasiswa_dapat_melihat_submission_miliknya_sendiri(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
         $submission = $this->makeSubmission($this->makeAssignment($course), $mhs);
@@ -273,9 +274,9 @@ class AuthorizationTest extends TestCase
 
     public function test_mahasiswa_tidak_dapat_melihat_submission_mahasiswa_lain(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhsA   = $this->makeUser('mahasiswa');
-        $mhsB   = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhsA = $this->makeUser('mahasiswa');
+        $mhsB = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhsA);
         $this->enroll($course, $mhsB);
@@ -290,9 +291,9 @@ class AuthorizationTest extends TestCase
     {
         Storage::fake('local');
 
-        $dosen      = $this->makeUser('dosen');
-        $mhs        = $this->makeUser('mahasiswa');
-        $course     = $this->makeCourse($dosen);
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
+        $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
         $assignment = $this->makeAssignment($course);
 
@@ -305,7 +306,7 @@ class AuthorizationTest extends TestCase
 
         $this->assertDatabaseHas('submissions', [
             'assignment_id' => $assignment->id,
-            'user_id'       => $mhs->id,
+            'user_id' => $mhs->id,
         ]);
     }
 
@@ -313,9 +314,9 @@ class AuthorizationTest extends TestCase
     {
         Storage::fake('local');
 
-        $dosen      = $this->makeUser('dosen');
-        $mhs        = $this->makeUser('mahasiswa');
-        $course     = $this->makeCourse($dosen);
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
+        $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
         $assignment = $this->makeAssignment($course);
         $submission = $this->makeSubmission($assignment, $mhs);
@@ -332,11 +333,11 @@ class AuthorizationTest extends TestCase
         $this->assertSame('revisi.pdf', $submission->fresh()->original_name);
 
         // Sudah dinilai dosen: submission dikunci, submit ulang ditolak.
-        \App\Models\Grade::create([
+        Grade::create([
             'submission_id' => $submission->id,
-            'graded_by'     => $dosen->id,
-            'score'         => 90,
-            'graded_at'     => now(),
+            'graded_by' => $dosen->id,
+            'score' => 90,
+            'graded_at' => now(),
         ]);
 
         $this->actingAs($mhs)
@@ -352,8 +353,8 @@ class AuthorizationTest extends TestCase
 
     public function test_mahasiswa_tidak_dapat_menghapus_submission_miliknya(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
         $submission = $this->makeSubmission($this->makeAssignment($course), $mhs);
@@ -375,9 +376,9 @@ class AuthorizationTest extends TestCase
 
         $this->actingAs($mhs)
             ->put(route('admin.users.update', $mhs), [
-                'name'  => $mhs->name,
+                'name' => $mhs->name,
                 'email' => $mhs->email,
-                'role'  => 'admin',
+                'role' => 'admin',
             ])
             ->assertForbidden();
 
@@ -397,20 +398,20 @@ class AuthorizationTest extends TestCase
     {
         Storage::fake('local');
 
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
 
         $draftAssignment = Assignment::create([
-            'course_id'    => $course->id,
-            'created_by'   => $dosen->id,
-            'title'        => 'Tugas Rahasia Draft',
+            'course_id' => $course->id,
+            'created_by' => $dosen->id,
+            'title' => 'Tugas Rahasia Draft',
             'instructions' => 'Belum siap.',
-            'due_at'       => now()->addDays(5),
-            'max_score'    => 100,
-            'allow_late'   => true,
-            'status'       => 'draft',
+            'due_at' => now()->addDays(5),
+            'max_score' => 100,
+            'allow_late' => true,
+            'status' => 'draft',
         ]);
 
         // Tidak boleh melihat detail tugas draft (Policy view)
@@ -438,14 +439,14 @@ class AuthorizationTest extends TestCase
     public function test_login_tidak_menerima_password_alternatif_bypass(): void
     {
         $user = $this->makeUser('mahasiswa', [
-            'email'    => 'user-tetap@kampuslms.test',
+            'email' => 'user-tetap@kampuslms.test',
             'password' => 'password',
         ]);
 
         // Coba login pakai '123456' padahal passwordnya 'password'
         $this->from('/login')
             ->post('/login', [
-                'email'    => $user->email,
+                'email' => $user->email,
                 'password' => '123456',
             ])
             ->assertRedirect('/login')
@@ -458,7 +459,7 @@ class AuthorizationTest extends TestCase
     {
         $admin = $this->makeUser('admin');
         $dosen = $this->makeUser('dosen');
-        $mhs   = $this->makeUser('mahasiswa');
+        $mhs = $this->makeUser('mahasiswa');
 
         // Admin boleh melihat daftar user
         $this->actingAs($admin)->get(route('admin.users.index'))->assertOk();
@@ -469,14 +470,13 @@ class AuthorizationTest extends TestCase
 
         // Admin boleh buat user
         $this->actingAs($admin)->post(route('admin.users.store'), [
-            'name'     => 'User Baru',
-            'email'    => 'baru@kampuslms.test',
+            'name' => 'User Baru',
+            'email' => 'baru@kampuslms.test',
             'password' => 'password123',
-            'nim_nip'  => 'NIM9999',
-            'role'     => 'mahasiswa',
+            'nim_nip' => 'NIM9999',
+            'role' => 'mahasiswa',
         ])->assertRedirect(route('admin.users.index'));
 
         $this->assertDatabaseHas('users', ['email' => 'baru@kampuslms.test']);
     }
 }
-

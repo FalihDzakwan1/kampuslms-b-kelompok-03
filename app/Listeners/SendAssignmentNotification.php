@@ -43,7 +43,7 @@ class SendAssignmentNotification implements ShouldQueue
     {
         Log::error('Gagal mengirim notifikasi tugas baru.', [
             'assignment_id' => $event->assignment->getKey(),
-            'error'         => $exception->getMessage(),
+            'error' => $exception->getMessage(),
         ]);
     }
 }

@@ -8,6 +8,9 @@ use App\Models\Material;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
@@ -39,22 +42,22 @@ class FileSizeDisplayTest extends TestCase
     {
         $this->assertSame('2.00 MB', (new Material(['file_size' => 2097152]))->formatted_file_size);
         $this->assertSame('90.0 KB', (new Submission(['file_size' => 92160]))->formatted_file_size);
-        $this->assertNull((new Material())->formatted_file_size);
+        $this->assertNull((new Material)->formatted_file_size);
     }
 
     public function test_halaman_materi_menampilkan_nama_asli_dan_ukuran_terbaca(): void
     {
-        $dosen  = User::factory()->create(['role' => 'dosen']);
+        $dosen = User::factory()->create(['role' => 'dosen']);
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $material = Material::create([
-            'course_id'     => $course->id,
-            'uploaded_by'   => $dosen->id,
-            'title'         => 'Modul Uji',
-            'description'   => 'Deskripsi.',
-            'type'          => 'file',
-            'file_path'     => 'materials/acak123.pdf',
+            'course_id' => $course->id,
+            'uploaded_by' => $dosen->id,
+            'title' => 'Modul Uji',
+            'description' => 'Deskripsi.',
+            'type' => 'file',
+            'file_path' => 'materials/acak123.pdf',
             'original_name' => 'Modul Pertemuan 1.pdf',
-            'file_size'     => 1572864, // 1.5 MB
+            'file_size' => 1572864, // 1.5 MB
         ]);
 
         $this->actingAs($dosen)->get(route('dosen.courses.materials.index', $course))
@@ -75,30 +78,30 @@ class FileSizeDisplayTest extends TestCase
 
     public function test_halaman_tugas_dan_submission_menampilkan_ukuran_terbaca(): void
     {
-        $dosen  = User::factory()->create(['role' => 'dosen']);
-        $mhs    = User::factory()->create(['role' => 'mahasiswa']);
+        $dosen = User::factory()->create(['role' => 'dosen']);
+        $mhs = User::factory()->create(['role' => 'mahasiswa']);
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $course->students()->attach($mhs->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::create([
-            'course_id'    => $course->id,
-            'created_by'   => $dosen->id,
-            'title'        => 'Tugas Uji',
+            'course_id' => $course->id,
+            'created_by' => $dosen->id,
+            'title' => 'Tugas Uji',
             'instructions' => 'Kerjakan.',
-            'due_at'       => now()->addDays(3),
-            'max_score'    => 100,
-            'allow_late'   => true,
-            'status'       => 'published',
+            'due_at' => now()->addDays(3),
+            'max_score' => 100,
+            'allow_late' => true,
+            'status' => 'published',
         ]);
 
         $submission = Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $mhs->id,
-            'file_path'     => 'submissions/acak456.pdf',
+            'user_id' => $mhs->id,
+            'file_path' => 'submissions/acak456.pdf',
             'original_name' => 'Laporan Budi.pdf',
-            'file_size'     => 92160, // 90 KB
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 92160, // 90 KB
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
 
         // Dosen: tabel pengumpulan + detail submission
@@ -116,28 +119,28 @@ class FileSizeDisplayTest extends TestCase
 
     public function test_api_submission_menyimpan_berkas_di_disk_privat_bukan_publik(): void
     {
-        \Illuminate\Support\Facades\Storage::fake('local');
-        \Illuminate\Support\Facades\Storage::fake('public');
+        Storage::fake('local');
+        Storage::fake('public');
 
-        $dosen  = User::factory()->create(['role' => 'dosen']);
-        $mhs    = User::factory()->create(['role' => 'mahasiswa']);
+        $dosen = User::factory()->create(['role' => 'dosen']);
+        $mhs = User::factory()->create(['role' => 'mahasiswa']);
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $course->students()->attach($mhs->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::create([
-            'course_id'    => $course->id,
-            'created_by'   => $dosen->id,
-            'title'        => 'Tugas API Privat',
+            'course_id' => $course->id,
+            'created_by' => $dosen->id,
+            'title' => 'Tugas API Privat',
             'instructions' => 'Kerjakan.',
-            'due_at'       => now()->addDays(3),
-            'max_score'    => 100,
-            'allow_late'   => true,
-            'status'       => 'published',
+            'due_at' => now()->addDays(3),
+            'max_score' => 100,
+            'allow_late' => true,
+            'status' => 'published',
         ]);
 
-        \Laravel\Sanctum\Sanctum::actingAs($mhs);
+        Sanctum::actingAs($mhs);
 
-        $file = \Illuminate\Http\UploadedFile::fake()->create('jawaban-api.pdf', 120, 'application/pdf');
+        $file = UploadedFile::fake()->create('jawaban-api.pdf', 120, 'application/pdf');
 
         $response = $this->postJson("/api/v1/assignments/{$assignment->id}/submissions", [
             'file' => $file,
@@ -149,7 +152,7 @@ class FileSizeDisplayTest extends TestCase
 
         $submission = Submission::first();
         $this->assertNotNull($submission);
-        \Illuminate\Support\Facades\Storage::disk('local')->assertExists($submission->file_path);
-        \Illuminate\Support\Facades\Storage::disk('public')->assertMissing($submission->file_path);
+        Storage::disk('local')->assertExists($submission->file_path);
+        Storage::disk('public')->assertMissing($submission->file_path);
     }
 }

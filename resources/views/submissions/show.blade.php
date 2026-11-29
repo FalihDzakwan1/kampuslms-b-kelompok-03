@@ -31,7 +31,7 @@
             </div>
 
             <h1 class="text-2xl font-bold text-gray-900 mb-2">{{ $submission->assignment->title ?? 'Tugas' }}</h1>
-            <p class="text-gray-500 text-sm mb-6">Batas Waktu: <strong>{{ $submission->assignment->due_at ? \Carbon\Carbon::parse($submission->assignment->due_at)->translatedFormat('l, d F Y - H:i') : 'Tidak ditentukan' }}</strong></p>
+            <p class="text-gray-500 text-sm mb-6">Batas Waktu: <strong>{{ $submission->assignment->due_at ? \Carbon\Carbon::parse($submission->assignment->due_at)->translatedFormat('d M Y, H:i') : 'Tidak ditentukan' }}</strong></p>
 
             {{-- Detail Pengumpul --}}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-gray-50 rounded-xl text-sm mb-6">

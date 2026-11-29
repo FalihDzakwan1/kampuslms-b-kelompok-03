@@ -17,7 +17,7 @@ class EnsureUserHasRole
      *
      * Penggunaan di route: middleware('role:admin,dosen')
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      * @param  string  ...$roles  Satu atau lebih peran yang diizinkan
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response

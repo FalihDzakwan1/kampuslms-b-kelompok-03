@@ -30,10 +30,10 @@ class DemoAccountSeeder extends Seeder
             // 'role' sengaja tidak ada di $fillable (cegah mass assignment),
             // jadi di-set lewat forceFill hanya dari seeder yang terpercaya ini.
             $user->forceFill([
-                'name'       => $account['name'],
-                'role'       => $account['role'],
-                'nim_nip'    => $account['nim_nip'],
-                'password'   => 'password', // di-hash otomatis oleh cast 'hashed'
+                'name' => $account['name'],
+                'role' => $account['role'],
+                'nim_nip' => $account['nim_nip'],
+                'password' => 'password', // di-hash otomatis oleh cast 'hashed'
                 'deleted_at' => null,
             ])->save();
         }

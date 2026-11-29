@@ -15,12 +15,12 @@ class AssignmentPolicy
     public function viewAny(User $user, Course $course): bool
     {
         return match ($user->role) {
-            'admin'     => true,
-            'dosen'     => $course->lecturer_id === $user->id,
+            'admin' => true,
+            'dosen' => $course->lecturer_id === $user->id,
             'mahasiswa' => $course->students()
-                               ->where('users.id', $user->id)
-                               ->exists(),
-            default     => false,
+                ->where('users.id', $user->id)
+                ->exists(),
+            default => false,
         };
     }
 
@@ -31,14 +31,14 @@ class AssignmentPolicy
     public function view(User $user, Assignment $assignment): bool
     {
         return match ($user->role) {
-            'admin'     => true,
-            'dosen'     => $assignment->course->lecturer_id === $user->id,
+            'admin' => true,
+            'dosen' => $assignment->course->lecturer_id === $user->id,
             'mahasiswa' => $assignment->status === 'published'
                            && $assignment->course
                                ->students()
                                ->where('users.id', $user->id)
                                ->exists(),
-            default     => false,
+            default => false,
         };
     }
 

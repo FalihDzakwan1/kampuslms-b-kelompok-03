@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
-
     public function index()
     {
         if (Auth::check()) {
@@ -17,15 +16,13 @@ class LoginController extends Controller
         return view('login');
     }
 
-
     public function login(Request $request)
     {
 
         $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required'
+            'password' => 'required',
         ]);
-
 
         $attempt = Auth::attempt($credentials);
 
@@ -33,9 +30,7 @@ class LoginController extends Controller
 
             $request->session()->regenerate();
 
-
             $user = Auth::user();
-
 
             // Redirect berdasarkan role
 
@@ -46,14 +41,12 @@ class LoginController extends Controller
 
             }
 
-
             if ($user->role === 'dosen') {
 
                 return redirect()
                     ->route('dosen.courses.index');
 
             }
-
 
             if ($user->role === 'mahasiswa') {
 
@@ -62,40 +55,33 @@ class LoginController extends Controller
 
             }
 
-
             // Jika role tidak dikenali
 
             Auth::logout();
 
             return redirect('/login')
                 ->withErrors([
-                    'email' => 'Role pengguna tidak valid.'
+                    'email' => 'Role pengguna tidak valid.',
                 ]);
 
         }
 
-
         return back()->withErrors([
-            'email' => 'Email atau password salah.'
+            'email' => 'Email atau password salah.',
         ]);
 
     }
-
-
 
     public function logout(Request $request)
     {
 
         Auth::logout();
 
-
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
 
-
         return redirect('/login');
 
     }
-
 }

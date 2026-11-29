@@ -31,8 +31,7 @@ class GradeGivenNotification extends Notification implements ShouldQueue
     public function __construct(
         public Grade $grade,
         public bool $isUpdate = false,
-    ) {
-    }
+    ) {}
 
     public function via(object $notifiable): array
     {
@@ -45,13 +44,13 @@ class GradeGivenNotification extends Notification implements ShouldQueue
         $assignment = $submission->assignment;
 
         return [
-            'type'          => 'grade_given',
+            'type' => 'grade_given',
             'submission_id' => $submission->id,
             'assignment_id' => $assignment->id,
-            'course_name'   => $assignment->course->name,
-            'title'         => $assignment->title,
-            'is_update'     => $this->isUpdate,
-            'url'           => route('mahasiswa.submissions.show', $submission, absolute: false),
+            'course_name' => $assignment->course->name,
+            'title' => $assignment->title,
+            'is_update' => $this->isUpdate,
+            'url' => route('mahasiswa.submissions.show', $submission, absolute: false),
         ];
     }
 
@@ -59,7 +58,7 @@ class GradeGivenNotification extends Notification implements ShouldQueue
     {
         Log::error('Gagal menyimpan notifikasi nilai.', [
             'grade_id' => $this->grade->getKey(),
-            'error'    => $exception->getMessage(),
+            'error' => $exception->getMessage(),
         ]);
     }
 }

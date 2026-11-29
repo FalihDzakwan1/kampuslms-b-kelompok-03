@@ -47,6 +47,8 @@ if (DB::getDriverName() === 'sqlite') {
 ### A. Gejala (*Symptoms*)
 Pada proses peer review PR #59 oleh reviewer luar (`calvinwinata21`), ditemukan bahwa handler klik notifikasi di `app/Http/Controllers/NotificationController.php` pada method `open()` meneruskan `$notification->data['url']` langsung ke fungsi `redirect($targetUrl)` tanpa memvalidasi kesesuaian domain/host maupun jenis path. Jika nilai payload di database mengarah ke domain eksternal, pengguna berisiko diarahkan keluar menuju situs phishing.
 
+Saat penguna mengklik notifikasi, sistem langsung mengarahkan ke peramban ke nilai URL yang tersimpan di dalam atribut payload notifikasi. Apabila data URL tersebut dimanipulasi menuju domain eksternal, penggua beresiko dialihkan menuju situs berbahaya/ phising.
+
 ### B. Metode Investigasi & *Root Cause Analysis*
 1. **Reproduksi:** Membuat record notifikasi pada `DatabaseNotification` dengan nilai `data['url']` berisi URL eksternal (`https://evil-phishing-site.test/login`), lalu mengakses route `notifications.open`. Hasil sebelumnya mengarahkan respons HTTP 302 langsung ke domain eksternal tersebut.
 2. **Persempit:** Inspeksi pada `app/Http/Controllers/NotificationController.php` menunjukkan bahwa meskipun kepemilikan notifikasi sudah diverifikasi melalui `Gate::authorize('update', $notification)`, tujuan pengalihan belum disaring untuk memastikan URL tetap berada di origin internal aplikasi.

@@ -37,7 +37,7 @@ class SendGradeNotification implements ShouldQueue
     {
         Log::error('Gagal mengirim notifikasi nilai.', [
             'grade_id' => $event->grade->getKey(),
-            'error'    => $exception->getMessage(),
+            'error' => $exception->getMessage(),
         ]);
     }
 }

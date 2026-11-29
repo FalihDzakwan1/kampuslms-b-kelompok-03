@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Assignment;
 use App\Models\Course;
+use App\Models\Grade;
 use App\Models\Material;
 use App\Models\Submission;
 use App\Models\User;
@@ -45,25 +46,25 @@ class MaterialAssignmentAccessTest extends TestCase
     private function makeAssignment(Course $course): Assignment
     {
         return Assignment::create([
-            'course_id'    => $course->id,
-            'created_by'   => $course->lecturer_id,
-            'title'        => 'Tugas Uji',
+            'course_id' => $course->id,
+            'created_by' => $course->lecturer_id,
+            'title' => 'Tugas Uji',
             'instructions' => 'Kerjakan soal uji.',
-            'due_at'       => now()->addDays(3),
-            'max_score'    => 100,
-            'allow_late'   => true,
-            'status'       => 'published',
+            'due_at' => now()->addDays(3),
+            'max_score' => 100,
+            'allow_late' => true,
+            'status' => 'published',
         ]);
     }
 
     private function makeMaterial(Course $course, array $attrs = []): Material
     {
         return Material::create(array_merge([
-            'course_id'    => $course->id,
-            'uploaded_by'  => $course->lecturer_id,
-            'title'        => 'Materi Uji',
-            'description'  => 'Deskripsi materi uji.',
-            'type'         => 'link',
+            'course_id' => $course->id,
+            'uploaded_by' => $course->lecturer_id,
+            'title' => 'Materi Uji',
+            'description' => 'Deskripsi materi uji.',
+            'type' => 'link',
             'external_url' => 'https://example.com',
         ], $attrs));
     }
@@ -72,12 +73,12 @@ class MaterialAssignmentAccessTest extends TestCase
     {
         return Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
-            'file_path'     => $path,
+            'user_id' => $student->id,
+            'file_path' => $path,
             'original_name' => 'uji.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
     }
 
@@ -87,7 +88,7 @@ class MaterialAssignmentAccessTest extends TestCase
 
     public function test_dosen_melihat_daftar_materi_dan_tugas_mata_kuliahnya(): void
     {
-        $dosen  = $this->makeUser('dosen');
+        $dosen = $this->makeUser('dosen');
         $course = $this->makeCourse($dosen);
         $this->makeMaterial($course);
         $this->makeAssignment($course);
@@ -101,11 +102,11 @@ class MaterialAssignmentAccessTest extends TestCase
 
     public function test_mahasiswa_terdaftar_melihat_materi_dan_tugas_tanpa_tombol_kelola(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
-        $material   = $this->makeMaterial($course);
+        $material = $this->makeMaterial($course);
         $assignment = $this->makeAssignment($course);
 
         $this->actingAs($mhs)->get(route('mahasiswa.courses.materials.index', $course))
@@ -119,10 +120,10 @@ class MaterialAssignmentAccessTest extends TestCase
 
     public function test_mahasiswa_tidak_terdaftar_tidak_dapat_melihat_materi_dan_tugas(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
-        $material   = $this->makeMaterial($course);
+        $material = $this->makeMaterial($course);
         $assignment = $this->makeAssignment($course);
 
         $this->actingAs($mhs)->get(route('mahasiswa.courses.materials.index', $course))->assertForbidden();
@@ -136,7 +137,7 @@ class MaterialAssignmentAccessTest extends TestCase
 
     public function test_dosen_dapat_membuat_materi_dan_tugas_di_mata_kuliahnya(): void
     {
-        $dosen  = $this->makeUser('dosen');
+        $dosen = $this->makeUser('dosen');
         $course = $this->makeCourse($dosen);
 
         $this->actingAs($dosen)->post(route('dosen.courses.materials.store', $course), [
@@ -156,7 +157,7 @@ class MaterialAssignmentAccessTest extends TestCase
     {
         Storage::fake('local');
 
-        $dosen  = $this->makeUser('dosen');
+        $dosen = $this->makeUser('dosen');
         $course = $this->makeCourse($dosen);
 
         $formats = [
@@ -169,16 +170,16 @@ class MaterialAssignmentAccessTest extends TestCase
             $file = UploadedFile::fake()->create($fmt['name'], $fmt['size'], $fmt['mime']);
 
             $response = $this->actingAs($dosen)->post(route('dosen.courses.materials.store', $course), [
-                'title'       => 'Materi ' . $fmt['name'],
-                'description' => 'Deskripsi untuk ' . $fmt['name'],
-                'type'        => 'file',
-                'file'        => $file,
+                'title' => 'Materi '.$fmt['name'],
+                'description' => 'Deskripsi untuk '.$fmt['name'],
+                'type' => 'file',
+                'file' => $file,
             ]);
 
             $response->assertRedirect(route('dosen.courses.materials.index', $course));
             $response->assertSessionHas('success', 'Materi berhasil ditambahkan.');
 
-            $material = Material::where('title', 'Materi ' . $fmt['name'])->first();
+            $material = Material::where('title', 'Materi '.$fmt['name'])->first();
             $this->assertNotNull($material);
             $this->assertSame('file', $material->type);
             $this->assertSame($fmt['name'], $material->original_name);
@@ -193,16 +194,16 @@ class MaterialAssignmentAccessTest extends TestCase
     {
         Storage::fake('local');
 
-        $dosen  = $this->makeUser('dosen');
+        $dosen = $this->makeUser('dosen');
         $course = $this->makeCourse($dosen);
 
         // 21 MB (21504 KB) > 20 MB batas maksimal
         $fileBesar = UploadedFile::fake()->create('materi-jumbo.pdf', 21504, 'application/pdf');
 
         $response = $this->actingAs($dosen)->post(route('dosen.courses.materials.store', $course), [
-            'title'       => 'Materi Jumbo',
-            'type'        => 'file',
-            'file'        => $fileBesar,
+            'title' => 'Materi Jumbo',
+            'type' => 'file',
+            'file' => $fileBesar,
         ]);
 
         $response->assertSessionHasErrors('file');
@@ -213,15 +214,15 @@ class MaterialAssignmentAccessTest extends TestCase
     {
         Storage::fake('local');
 
-        $dosen  = $this->makeUser('dosen');
+        $dosen = $this->makeUser('dosen');
         $course = $this->makeCourse($dosen);
 
         $fileIlegal = UploadedFile::fake()->create('arsip-berbahaya.zip', 500, 'application/zip');
 
         $response = $this->actingAs($dosen)->post(route('dosen.courses.materials.store', $course), [
-            'title'       => 'Materi Terlarang',
-            'type'        => 'file',
-            'file'        => $fileIlegal,
+            'title' => 'Materi Terlarang',
+            'type' => 'file',
+            'file' => $fileIlegal,
         ]);
 
         $response->assertSessionHasErrors('file');
@@ -230,12 +231,12 @@ class MaterialAssignmentAccessTest extends TestCase
 
     public function test_unggah_materi_berkas_wajib_jika_tipe_file_dipilih(): void
     {
-        $dosen  = $this->makeUser('dosen');
+        $dosen = $this->makeUser('dosen');
         $course = $this->makeCourse($dosen);
 
         $response = $this->actingAs($dosen)->post(route('dosen.courses.materials.store', $course), [
             'title' => 'Materi Tanpa Berkas',
-            'type'  => 'file',
+            'type' => 'file',
         ]);
 
         $response->assertSessionHasErrors('file');
@@ -244,37 +245,37 @@ class MaterialAssignmentAccessTest extends TestCase
 
     public function test_unggah_materi_tautan_eksternal_wajib_valid_jika_tipe_link_dipilih(): void
     {
-        $dosen  = $this->makeUser('dosen');
+        $dosen = $this->makeUser('dosen');
         $course = $this->makeCourse($dosen);
 
         // Link kosong
         $response = $this->actingAs($dosen)->post(route('dosen.courses.materials.store', $course), [
-            'title'        => 'Materi Tautan Kosong',
-            'type'         => 'link',
+            'title' => 'Materi Tautan Kosong',
+            'type' => 'link',
             'external_url' => '',
         ]);
         $response->assertSessionHasErrors('external_url');
 
         // Link tidak valid
         $response = $this->actingAs($dosen)->post(route('dosen.courses.materials.store', $course), [
-            'title'        => 'Materi Tautan Tidak Valid',
-            'type'         => 'link',
+            'title' => 'Materi Tautan Tidak Valid',
+            'type' => 'link',
             'external_url' => 'bukan-url-resmi',
         ]);
         $response->assertSessionHasErrors('external_url');
 
         // Link valid berhasil
         $response = $this->actingAs($dosen)->post(route('dosen.courses.materials.store', $course), [
-            'title'        => 'Materi Alternatif Link',
-            'type'         => 'link',
+            'title' => 'Materi Alternatif Link',
+            'type' => 'link',
             'external_url' => 'https://drive.google.com/file/d/123/view',
         ]);
         $response->assertRedirect(route('dosen.courses.materials.index', $course));
         $this->assertDatabaseHas('materials', [
-            'title'        => 'Materi Alternatif Link',
-            'type'         => 'link',
+            'title' => 'Materi Alternatif Link',
+            'type' => 'link',
             'external_url' => 'https://drive.google.com/file/d/123/view',
-            'file_path'    => null,
+            'file_path' => null,
         ]);
     }
 
@@ -282,14 +283,14 @@ class MaterialAssignmentAccessTest extends TestCase
     {
         Storage::fake('local');
 
-        $dosen    = $this->makeUser('dosen');
-        $course   = $this->makeCourse($dosen);
+        $dosen = $this->makeUser('dosen');
+        $course = $this->makeCourse($dosen);
         $fileAwal = UploadedFile::fake()->create('versi-lama.pdf', 100, 'application/pdf');
 
         $this->actingAs($dosen)->post(route('dosen.courses.materials.store', $course), [
             'title' => 'Materi Versi Awal',
-            'type'  => 'file',
-            'file'  => $fileAwal,
+            'type' => 'file',
+            'file' => $fileAwal,
         ]);
 
         $material = Material::where('title', 'Materi Versi Awal')->first();
@@ -301,8 +302,8 @@ class MaterialAssignmentAccessTest extends TestCase
 
         $this->actingAs($dosen)->put(route('dosen.materials.update', $material), [
             'title' => 'Materi Revisi',
-            'type'  => 'file',
-            'file'  => $fileBaru,
+            'type' => 'file',
+            'file' => $fileBaru,
         ])->assertRedirect(route('dosen.materials.show', $material));
 
         $material->refresh();
@@ -318,14 +319,14 @@ class MaterialAssignmentAccessTest extends TestCase
     {
         Storage::fake('local');
 
-        $dosen  = $this->makeUser('dosen');
+        $dosen = $this->makeUser('dosen');
         $course = $this->makeCourse($dosen);
-        $file   = UploadedFile::fake()->create('materi-hapus.pptx', 300, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+        $file = UploadedFile::fake()->create('materi-hapus.pptx', 300, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
 
         $this->actingAs($dosen)->post(route('dosen.courses.materials.store', $course), [
             'title' => 'Materi Akan Dihapus',
-            'type'  => 'file',
-            'file'  => $file,
+            'type' => 'file',
+            'file' => $file,
         ]);
 
         $material = Material::where('title', 'Materi Akan Dihapus')->first();
@@ -341,9 +342,9 @@ class MaterialAssignmentAccessTest extends TestCase
 
     public function test_dosen_tidak_dapat_mengubah_atau_menghapus_materi_dan_tugas_dosen_lain(): void
     {
-        $dosenA     = $this->makeUser('dosen');
-        $courseB    = $this->makeCourse($this->makeUser('dosen'));
-        $material   = $this->makeMaterial($courseB);
+        $dosenA = $this->makeUser('dosen');
+        $courseB = $this->makeCourse($this->makeUser('dosen'));
+        $material = $this->makeMaterial($courseB);
         $assignment = $this->makeAssignment($courseB);
 
         $this->actingAs($dosenA)->put(route('dosen.materials.update', $material), [
@@ -358,8 +359,8 @@ class MaterialAssignmentAccessTest extends TestCase
 
     public function test_mahasiswa_tidak_dapat_membuat_materi_lewat_request_langsung(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
 
@@ -372,7 +373,7 @@ class MaterialAssignmentAccessTest extends TestCase
 
     public function test_admin_dapat_mengelola_materi_dan_tugas_sesuai_matriks(): void
     {
-        $admin  = $this->makeUser('admin');
+        $admin = $this->makeUser('admin');
         $course = $this->makeCourse($this->makeUser('dosen'));
         $material = $this->makeMaterial($course);
 
@@ -391,9 +392,9 @@ class MaterialAssignmentAccessTest extends TestCase
         Storage::fake('local');
         Storage::put('submissions/uji.pdf', 'isi berkas');
 
-        $dosen  = $this->makeUser('dosen');
-        $mhsA   = $this->makeUser('mahasiswa');
-        $mhsB   = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhsA = $this->makeUser('mahasiswa');
+        $mhsB = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhsA);
         $this->enroll($course, $mhsB);
@@ -409,9 +410,9 @@ class MaterialAssignmentAccessTest extends TestCase
         Storage::fake('local');
         Storage::put('submissions/uji.pdf', '%PDF-1.4 test pdf content');
 
-        $dosen  = $this->makeUser('dosen');
-        $mhsA   = $this->makeUser('mahasiswa');
-        $mhsB   = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhsA = $this->makeUser('mahasiswa');
+        $mhsB = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhsA);
         $this->enroll($course, $mhsB);
@@ -440,8 +441,8 @@ class MaterialAssignmentAccessTest extends TestCase
         Storage::fake('local');
         Storage::put('materials/modul.pdf', 'isi modul');
 
-        $dosen  = $this->makeUser('dosen');
-        $mhsIn  = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhsIn = $this->makeUser('mahasiswa');
         $mhsOut = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhsIn);
@@ -459,21 +460,21 @@ class MaterialAssignmentAccessTest extends TestCase
         Storage::fake('local');
         Storage::put('materials/slide-kuliah.pptx', 'konten slide pptx');
 
-        $dosen       = $this->makeUser('dosen');
-        $dosenLain   = $this->makeUser('dosen');
-        $admin       = $this->makeUser('admin');
-        $mhsTerdaftar= $this->makeUser('mahasiswa');
-        $mhsLuar     = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $dosenLain = $this->makeUser('dosen');
+        $admin = $this->makeUser('admin');
+        $mhsTerdaftar = $this->makeUser('mahasiswa');
+        $mhsLuar = $this->makeUser('mahasiswa');
 
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhsTerdaftar);
 
         $material = $this->makeMaterial($course, [
-            'type'          => 'file',
-            'file_path'     => 'materials/slide-kuliah.pptx',
+            'type' => 'file',
+            'file_path' => 'materials/slide-kuliah.pptx',
             'original_name' => 'slide-kuliah.pptx',
-            'file_size'     => 1024,
-            'external_url'  => null,
+            'file_size' => 1024,
+            'external_url' => null,
         ]);
 
         // 1. Mahasiswa terdaftar di MK: BERHASIL mengunduh (200 OK + header attachment berkas)
@@ -506,21 +507,21 @@ class MaterialAssignmentAccessTest extends TestCase
         Storage::fake('local');
         Storage::put('materials/slide.pdf', 'dummy pdf content');
 
-        $dosen       = $this->makeUser('dosen');
-        $dosenLain   = $this->makeUser('dosen');
-        $admin       = $this->makeUser('admin');
-        $mhsTerdaftar= $this->makeUser('mahasiswa');
-        $mhsLuar     = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $dosenLain = $this->makeUser('dosen');
+        $admin = $this->makeUser('admin');
+        $mhsTerdaftar = $this->makeUser('mahasiswa');
+        $mhsLuar = $this->makeUser('mahasiswa');
 
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhsTerdaftar);
 
         $material = $this->makeMaterial($course, [
-            'type'          => 'file',
-            'file_path'     => 'materials/slide.pdf',
+            'type' => 'file',
+            'file_path' => 'materials/slide.pdf',
             'original_name' => 'slide.pdf',
-            'file_size'     => 1024,
-            'mime_type'     => 'application/pdf',
+            'file_size' => 1024,
+            'mime_type' => 'application/pdf',
         ]);
 
         // 1. Mahasiswa terdaftar di MK: BERHASIL pratinjau (200 OK + inline header)
@@ -547,13 +548,13 @@ class MaterialAssignmentAccessTest extends TestCase
     public function test_unduh_materi_bertipe_link_mengembalikan_404(): void
     {
         $dosen = $this->makeUser('dosen');
-        $mhs   = $this->makeUser('mahasiswa');
+        $mhs = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
 
         $materialLink = $this->makeMaterial($course, [
-            'type'         => 'link',
-            'file_path'    => null,
+            'type' => 'link',
+            'file_path' => null,
             'external_url' => 'https://example.com',
         ]);
 
@@ -564,7 +565,7 @@ class MaterialAssignmentAccessTest extends TestCase
     {
         Storage::fake('local');
 
-        $dosen  = $this->makeUser('dosen');
+        $dosen = $this->makeUser('dosen');
         $course = $this->makeCourse($dosen);
         $material = $this->makeMaterial($course, [
             'type' => 'file', 'external_url' => null,
@@ -582,7 +583,7 @@ class MaterialAssignmentAccessTest extends TestCase
     {
         $dosenA = $this->makeUser('dosen');
         $dosenB = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
+        $mhs = $this->makeUser('mahasiswa');
         $courseA = $this->makeCourse($dosenA);
         $this->enroll($courseA, $mhs);
         $submission = $this->makeSubmission($this->makeAssignment($courseA), $mhs);
@@ -598,14 +599,14 @@ class MaterialAssignmentAccessTest extends TestCase
         // Dosen boleh mengubah nilai (aturan A5)
         $this->actingAs($dosenA)->put(route('dosen.submissions.grade', $submission), ['score' => 95])
             ->assertSessionHas('success');
-        $this->assertSame(1, \App\Models\Grade::where('submission_id', $submission->id)->count());
+        $this->assertSame(1, Grade::where('submission_id', $submission->id)->count());
     }
 
     public function test_mahasiswa_dan_admin_tidak_dapat_memberi_nilai(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhs    = $this->makeUser('mahasiswa');
-        $admin  = $this->makeUser('admin');
+        $dosen = $this->makeUser('dosen');
+        $mhs = $this->makeUser('mahasiswa');
+        $admin = $this->makeUser('admin');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhs);
         $submission = $this->makeSubmission($this->makeAssignment($course), $mhs);
@@ -622,8 +623,8 @@ class MaterialAssignmentAccessTest extends TestCase
 
     public function test_api_materi_mata_kuliah_hanya_untuk_yang_berhak(): void
     {
-        $dosen  = $this->makeUser('dosen');
-        $mhsIn  = $this->makeUser('mahasiswa');
+        $dosen = $this->makeUser('dosen');
+        $mhsIn = $this->makeUser('mahasiswa');
         $mhsOut = $this->makeUser('mahasiswa');
         $course = $this->makeCourse($dosen);
         $this->enroll($course, $mhsIn);
