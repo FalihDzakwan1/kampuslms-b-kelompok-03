@@ -136,6 +136,7 @@ Aplikasi dideploy di **Railway.app** menggunakan container Docker (**Apache + PH
 
 ## Struktur dokumentasi
 
+- [`docs/laporan-proyek.md`](docs/laporan-proyek.md) — Laporan Proyek Akhir (10 Bab Lengkap & Refleksi)
 - [`docs/api.md`](docs/api.md) — kontrak API
 - [`docs/keamanan.md`](docs/keamanan.md) — titik rawan dan penanganannya
 - [`docs/performa.md`](docs/performa.md) — pengukuran sebelum/sesudah
