@@ -81,6 +81,14 @@
                 <div class="p-12 text-center text-gray-500">
                     <p class="text-4xl mb-2">📝</p>
                     <p class="font-medium text-gray-700">Belum ada tugas untuk mata kuliah ini.</p>
+                    <p class="text-xs text-gray-400 mt-1">Daftar tugas kuliah dan instruksi pengumpulan akan tampil di sini.</p>
+                    @can('create', [App\Models\Assignment::class, $course])
+                        <div class="mt-4">
+                            <a href="{{ route(auth()->user()->role . '.courses.assignments.create', $course) }}" class="btn-primary text-xs">
+                                + Buat Tugas Baru
+                            </a>
+                        </div>
+                    @endcan
                 </div>
             @endif
         </div>

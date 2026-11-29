@@ -125,6 +125,14 @@
                 <div class="p-12 text-center text-gray-500">
                     <p class="text-4xl mb-2">📂</p>
                     <p class="font-medium text-gray-700">Belum ada materi pembelajaran untuk mata kuliah ini.</p>
+                    <p class="text-xs text-gray-400 mt-1">Modul atau referensi perkuliahan akan muncul di sini setelah diunggah oleh dosen.</p>
+                    @can('create', [App\Models\Material::class, $course])
+                        <div class="mt-4">
+                            <a href="{{ route(auth()->user()->role . '.courses.materials.create', $course) }}" class="btn-primary text-xs">
+                                + Tambah Materi Baru
+                            </a>
+                        </div>
+                    @endcan
                 </div>
             @endif
         </div>
