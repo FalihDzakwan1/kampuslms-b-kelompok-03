@@ -32,7 +32,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-gray-50 rounded-xl text-sm mb-6">
                 <div>
                     <span class="text-gray-500 block">Batas Waktu:</span>
-                    <strong class="text-gray-800">{{ $assignment->due_at ? \Carbon\Carbon::parse($assignment->due_at)->translatedFormat('l, d F Y - H:i') : 'Tidak ditentukan' }}</strong>
+                    <strong class="text-gray-800">{{ $assignment->due_at ? \Carbon\Carbon::parse($assignment->due_at)->translatedFormat('d M Y, H:i') : 'Tidak ditentukan' }}</strong>
                 </div>
                 <div>
                     <span class="text-gray-500 block">Nilai Maksimal:</span>

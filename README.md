@@ -1,207 +1,146 @@
+# KampusLMS — Kelompok 03
 
-# Kampus LMS
+**KampusLMS (Learning Management System)** adalah aplikasi web manajemen pembelajaran akademik berbasis Laravel 12 yang menangani pengelolaan pengguna, mata kuliah, distribusi materi, pengumpulan dan penilaian tugas, notifikasi asinkron, serta REST API untuk integrasi eksternal.
 
-**Kampus LMS (Learning Management System)**
-
-Kampus LMS merupakan aplikasi berbasis web yang dikembangkan untuk membantu pengelolaan proses pembelajaran, seperti pengelolaan pengguna, mata kuliah, materi pembelajaran, dan aktivitas akademik.
-
----
-
-## Daftar Anggota Kelompok
-
-| No | Nama Anggota | NIM |
-|----|--------------|-----|
-| 1 | Elsya Nur Aulia Handayani | 10241026 |
-| 2 | Falih Dzakwan | 10241028 |
-| 3 | Fatika Rizki Syahada | 10241030 |
-| 4 | Indriani Anwar | 10241036 |
-
+* **Tautan aplikasi live:** [https://kampuslms-b-kelompok-03-production-03.up.railway.app](https://kampuslms-b-kelompok-03-production-03.up.railway.app)
+* **Status:** 🟢 Live & Terverifikasi (HTTPS / SSL aktif di Railway.app)
 
 ---
 
-## Cara Instalasi
+## Anggota
 
-| No | Langkah | Perintah / Keterangan |
-|----|---------|----------------------|
-| 1 | Masuk ke folder project | `cd kampuslms` |
-| 2 | Install dependency Laravel | `composer install` |
-| 3 | Install laravel 12 | `composer create-project laravel/laravel:^12.0 kampuslms-b-kelompok-03` |
-| 4 | Konfigurasi database | Atur `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` pada file `.env` |
-| 5 | Menjalankan migration database | `php artisan migrate` |
-| 6 | Menjalankan aplikasi | `php artisan serve` |
+Tabel berikut mencerminkan pembagian peran dan kontribusi nyata berdasarkan rekam jejak repositori (`git shortlog -sn --all`):
 
----
-
-## Akses Aplikasi Live (Server Produksi)
-
-Aplikasi KampusLMS telah aktif dan dideploy pada lingkungan produksi Railway.app dengan proteksi HTTPS penuh:
-
-* **Tautan Produksi:** [https://kampuslms-b-kelompok-03-production-03.up.railway.app](https://kampuslms-b-kelompok-03-production-03.up.railway.app)
-* **Status Deployment:** 🟢 Live & Terverifikasi (HTTPS / SSL Aktif)
-* **Dokumentasi Deployment:** Lihat [`docs/deployment.md`](docs/deployment.md) untuk rincian spesifikasi server, panduan deployment ulang, dan daftar pemeriksaan keamanan.
+| No | Nama & NIM | Akun Git / GitHub | Jumlah Commit | Peran Utama | Rincian Tanggung Jawab & Kontribusi Nyata |
+|:--:|---|---|:---:|---|---|
+| 1 | **Indriani Anwar**<br>`10241036` | `Indri6` | 133 | **Backend, Security & DevOps Engineer** | • **Backend & Performa:** Paginasi seluruh daftar, eliminasi *N+1 query* (eager loading pada `AssignmentController`, `MaterialController`, `CourseController`), serta caching statistik dashboard (`DashboardCacheService`) dengan auto-invalidation.<br>• **Keamanan:** Implementasi `SecurityHeadersMiddleware` (HSTS, X-Frame-Options, nosniff), sanitasi pemanggilan `env()` di luar config, dan peer review keamanan.<br>• **Testing & Docs:** Penyusunan `CriticalFlowsTest` (22 test alur kritis), `PerformanceOptimizationTest`, `docs/testing.md`, dan `docs/performa.md`. |
+| 2 | **Falih Dzakwan**<br>`10241028` | `FalihDzakwan1` | 117 | **Lead Backend Developer & Release Manager** | • **Arsitektur Backend:** Desain model, migrasi, routing web & REST API v1, serta otorisasi `Gate::authorize` dan Policies.<br>• **Queue & Keamanan:** Sistem antrean notifikasi asinkron (`Event`, `Listener ShouldQueue`, `Notification`), perbaikan celah *Open Redirect* (`NotificationController@open`), perbaikan bug MySQL Error 1553, dan validasi skor maksimal di `Api/GradeController`.<br>• **Fitur & Rilis:** Fitur pratinjau berkas langsung di browser, manajemen PR/merge branch `main`, dan `docs/debugging.md`. |
+| 3 | **Elsya Nur Aulia Handayani**<br>`10241026` | `elsyanrr` / `Elsyanrr` | 85 | **DevOps, Integrasi & Frontend Support** | • **DevOps & Worker:** Konfigurasi `Dockerfile` dan `supervisord.conf` untuk menjalankan queue worker otomatis di produksi serta penanganan `failed_jobs`.<br>• **Integrasi & UI:** Uji alur penuh di server produksi (`docs/integrasi.md`), implementasi *empty state* di seluruh halaman daftar, pembuatan halaman error kustom (`403`, `404`, `419`, `500`), dan komponen polling notifikasi navbar.<br>• **Testing:** Pengujian `Notification::fake` dan `Model::preventLazyLoading` di lingkungan non-produksi. |
+| 4 | **Fatika Rizki Syahada**<br>`10241030` | `Fatika` / `Fatika Rizki Syahada` | 57 | **Frontend UI/UX & Full-Stack Feature Developer** | • **Frontend Blade & UI/UX:** Perancangan tampilan antarmuka Blade & CSS/Tailwind, desain halaman dashboard, penyeragaman bahasa/istilah serta format tanggal (`Asia/Jakarta`, `id`), dan perapian kode dengan Laravel Pint.<br>• **Fitur Akademik & Backend:** Implementasi awal CRUD Pengguna (`UserController` dengan *explicit role handling*), modul Courses & Dashboard, alur pengumpulan tugas (`SubmissionController` dengan `updateOrCreate` & validasi deadline), fitur rekap nilai per MK (dosen & mahasiswa), serta kartu statistik riwayat nilai mahasiswa.<br>• **Keamanan & Performa:** Penutupan celah IDOR tingkat daftar & eskalasi privilege, penyaringan submission pada `CourseController@show` (cegah *information disclosure*), pencarian & paginasi peserta (*enrollments*), eliminasi N+1 di controller, chunking listener notifikasi, serta migration indeks performa (`submissions`, `notifications`, `courses`, `materials`).<br>• **Testing & Docs:** Penyesuaian skrip uji otorisasi produksi (`scripts/test-authz.sh`), pembaruan `docs/keamanan.md` & `docs/deployment.md`, serta laporan peer review. |
 
 ---
 
-## Akun Demo
+## Fitur
 
-Seluruh akun di bawah ini dibuat oleh seeder dengan kata sandi **`password`**.
+### Wajib
+* **F1 — Autentikasi & Role:** Login, logout, lupa/reset kata sandi, *rate limiting* percobaan login, serta pembatasan akses 3 peran (`admin`, `dosen`, `mahasiswa`) via middleware dan Policy.
+* **F2 — Manajemen Pengguna:** Admin dapat melakukan CRUD pengguna serta menetapkan peran.
+* **F3 — Mata Kuliah:** Admin dapat melakukan CRUD mata kuliah dan menugaskan dosen pengampu (`lecturer_id`).
+* **F4 — Enrollment:** Admin dan dosen pengampu dapat mendaftarkan/mengeluarkan mahasiswa; mahasiswa hanya melihat mata kuliah yang diikutinya.
+* **F5 — Materi:** Dosen mengunggah materi (berkas PDF/PPTX/DOCX di disk privat atau tautan eksternal); mahasiswa dapat mengunduh dan mempratinjau materi.
+* **F6 — Tugas:** Dosen membuat tugas dengan batas waktu (*deadline*) dan opsi `allow_late`; mahasiswa mengumpulkan berkas dengan status otomatis (`belum` / `terkumpul` / `terlambat`).
+* **F7 — Penilaian:** Dosen pengampu memberikan nilai dan umpan balik pada pengumpulan; mahasiswa hanya melihat nilainya sendiri.
+* **F8 — Rekap Nilai:** Halaman rekap nilai per mata kuliah (tampilan dosen) dan riwayat nilai per mahasiswa.
+* **F9 — Notifikasi:** Notifikasi in-app saat tugas baru dipublikasikan dan saat nilai keluar, diproses secara asinkron melalui *database queue* dan polling di navbar.
+* **F10 — Dashboard:** Ringkasan akademik sesuai peran masing-masing pengguna dengan dukungan caching statistik global.
+
+### Diferensiasi: Ekspor Transkrip Nilai per Mahasiswa (PDF) beserta Rekap Kehadiran Tugas
+* Fitur diferensiasi nomor **13** yang dipilih kelompok adalah **Ekspor transkrip nilai per mahasiswa (PDF) beserta rekap kehadiran tugas**, dengan skema tabel tambahan `transcripts` (`database/migrations/2026_09_16_012720_create_transcripts_table.php`) dan model `App\Models\Transcript` (`student()`, `requester()`, status `pending`/`processing`/`completed`/`failed`) di luar skema inti Bagian 4.
+* Fitur pendukung diferensiasi lainnya yang juga telah tersedia di aplikasi meliputi rekap nilai per mata kuliah beserta persentase/rata-rata, riwayat pengumpulan & statistik nilai mahasiswa, serta pratinjau dokumen PDF langsung di peramban (*inline preview*).
+
+---
+
+## Teknologi
+
+Laravel 12 (`^12.0`), PHP (`^8.2`), MySQL 8.0 (produksi) / SQLite in-memory (test), **Blade** (Blade Template + Tailwind CSS v4 + JavaScript/Axios — lihat [`docs/jalur-frontend.md`](docs/jalur-frontend.md)), **queue database** (`QUEUE_CONNECTION=database` dengan Supervisor di produksi), PHPUnit (`^11.5`), dan Laravel Pint (`^1.13`).
+
+---
+
+## Instalasi lokal
+
+1. **Clone repositori dan masuk ke direktori proyek:**
+   ```bash
+   git clone <url-repositori>
+   cd kampuslms-b-kelompok-03
+   ```
+2. **Install dependensi PHP dan Node.js:**
+   ```bash
+   composer install
+   npm install && npm run build
+   ```
+3. **Konfigurasi file `.env`:**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan koneksi MySQL serta pastikan konfigurasi berikut pada `.env`:
+   ```env
+   APP_TIMEZONE=Asia/Jakarta
+   APP_LOCALE=id
+   QUEUE_CONNECTION=database
+   ```
+4. **Jalankan migrasi dan seeder:**
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+5. **Jalankan server lokal dan queue worker:**
+   ```bash
+   composer run dev
+   ```
+   Atau jalankan di dua terminal terpisah: `php artisan serve` dan `php artisan queue:work --tries=3`.
+
+---
+
+## Akun demo
+
+Seluruh akun demo di bawah ini dibuat oleh seeder dengan kata sandi **`password`**:
 
 | Peran | Email | Kata Sandi |
-|-------|-------|------------|
+|---|---|---|
 | Admin | `admin@kampuslms.test` | `password` |
 | Dosen | `dosen@kampuslms.test` | `password` |
 | Mahasiswa | `mahasiswa@kampuslms.test` | `password` |
 
-Data lengkap (1 admin, 3 dosen, 30 mahasiswa, 5 mata kuliah, tugas, submission, dan nilai):
-
+Seeder data lengkap (1 admin, 3 dosen, 30 mahasiswa, 5 mata kuliah, materi, tugas, submission, dan nilai):
 ```bash
 php artisan migrate:fresh --seed
 ```
 
-Hanya tiga akun demo (aman dijalankan berulang kali, tidak membuat duplikat):
-
+Seeder khusus 3 akun demo (idempoten, aman dijalankan berulang):
 ```bash
 php artisan db:seed --class=DemoAccountSeeder --force
 ```
 
 ---
 
-## Menjalankan Test
+## Menjalankan test
 
-Test memakai SQLite in-memory (diatur di `phpunit.xml`), sehingga **tidak menyentuh database pengembangan**.
+Pengujian otomatis menggunakan SQLite in-memory (diatur di `phpunit.xml`), sehingga tidak menyentuh database lokal:
 
 ```bash
 php artisan test
 ```
 
-Pengujian otorisasi lewat HTTP (aplikasi harus sedang berjalan):
-
+Pemeriksaan gaya kode dengan Laravel Pint:
 ```bash
-chmod +x scripts/test-authz.sh
+./vendor/bin/pint --test
+```
+
+Skrip pengujian otorisasi & REST API (saat server berjalan):
+```bash
+chmod +x scripts/test-authz.sh scripts/test-api.sh
 ./scripts/test-authz.sh
+./scripts/test-api.sh
 ```
 
+---
+
+## Deployment
+
+Aplikasi dideploy di **Railway.app** menggunakan container Docker (**Apache + PHP 8.4**), database **MySQL 8.0**, proteksi HTTPS penuh, serta **Supervisor** untuk menjalankan `php artisan queue:work` di latar belakang.
+
+* **URL Produksi:** [https://kampuslms-b-kelompok-03-production-03.up.railway.app](https://kampuslms-b-kelompok-03-production-03.up.railway.app)
+* **Panduan & Analisis Kendala:** [`docs/deployment.md`](docs/deployment.md)
 
 ---
 
-## Queue & Notifikasi (Minggu 10)
+## Struktur dokumentasi
 
-Notifikasi in-app dikirim **di latar belakang lewat queue database**, supaya dosen tidak menunggu saat menyimpan tugas atau nilai.
-
-| Peristiwa | Event | Listener (`ShouldQueue`) | Notification (saluran `database`) | Penerima |
-|-----------|-------|--------------------------|-----------------------------------|----------|
-| Tugas baru dipublikasikan | `AssignmentPublished` | `SendAssignmentNotification` | `NewAssignmentNotification` | Seluruh mahasiswa di mata kuliah tersebut |
-| Nilai diberikan/diperbarui | `GradeGiven` | `SendGradeNotification` | `GradeGivenNotification` | Mahasiswa pemilik submission |
-
-Payload notifikasi hanya berisi ID, judul, dan tautan. **Nilai dan isi feedback sengaja tidak disimpan** di tabel `notifications` karena kolom `data` tidak terenkripsi.
-
-### Konfigurasi
-
-1. Pastikan `.env` memakai queue database:
-
-   ```env
-   QUEUE_CONNECTION=database
-   ```
-
-2. Pastikan tabel `jobs`, `job_batches`, `failed_jobs`, dan `notifications` sudah ada:
-
-   ```bash
-   php artisan migrate
-   ```
-
-   > Jangan jalankan `make:queue-table` atau `make:queue-failed-table`. Tabelnya sudah dibuat oleh migrasi bawaan, dan perintah itu justru membuat migrasi ganda yang membuat `migrate` gagal.
-
-### Menjalankan Worker
-
-Buka **terminal terpisah** dari `php artisan serve` dan biarkan tetap berjalan selama aplikasi dipakai:
-
-```bash
-php artisan queue:work --tries=3
-```
-
-Atau jalankan server, queue, log, dan Vite sekaligus lewat satu perintah:
-
-```bash
-composer run dev
-```
-
-> **Peringatan:** jika `QUEUE_CONNECTION=database` tetapi worker **tidak berjalan**, job hanya menumpuk di tabel `jobs` dan **tidak ada notifikasi yang terkirim**. Tidak ada pesan error dan aplikasi tampak normal. Ini bukan bug, memang begitu cara kerja queue. Saat notifikasi "tidak sampai", periksa worker lebih dulu.
-
-Setelah mengubah kode Listener atau Notification, **restart worker**, karena worker membaca kode sekali saat dijalankan:
-
-```bash
-php artisan queue:restart
-```
-
-### Memantau dan Memperbaiki Job
-
-| Tujuan | Perintah |
-|--------|----------|
-| Melihat job yang masih menunggu | `php artisan tinker --execute="echo DB::table('jobs')->count();"` |
-| Melihat job yang gagal | `php artisan queue:failed` |
-| Mengulang semua job gagal | `php artisan queue:retry all` |
-| Mengulang satu job gagal | `php artisan queue:retry <uuid>` |
-| Menghapus semua catatan job gagal | `php artisan queue:flush` |
-| Melihat log kegagalan | `storage/logs/laravel.log` |
-
-Setiap Listener dan Notification memakai `tries = 3` dan `backoff = 10` detik. Job yang tetap gagal setelah tiga percobaan dicatat di tabel `failed_jobs`, dan method `failed()` menulis pesan ke log.
-
-### Alur Uji Manual
-
-1. Jalankan `php artisan serve`. **Jangan** jalankan worker dulu.
-2. Login sebagai dosen, lalu buat tugas dengan status **Publikasi**.
-3. Cek tabel `jobs`: ada baris baru, sedangkan tabel `notifications` masih kosong.
-4. Jalankan `php artisan queue:work`. Keluarannya menampilkan job diproses (`DONE`).
-5. Cek tabel `notifications`: ada satu baris per mahasiswa terdaftar. Beri nilai pada sebuah submission untuk mencoba peristiwa kedua.
-
-### Mode `sync` (hanya untuk pengembangan/test)
-
-`QUEUE_CONNECTION=sync` menjalankan job langsung di dalam request tanpa worker. Mode ini dipakai oleh `phpunit.xml` agar test deterministik, tetapi **jangan dipakai di produksi** karena request kembali lambat dan manfaat queue hilang.
-
----
-
-## Pembagian Peran dan Kontribusi Anggota
-
-Tabel berikut mencerminkan pembagian peran nyata berdasarkan rekam jejak repositori (`git shortlog -sn --all`):
-
-| No | Nama & NIM | Akun Git / GitHub | Jumlah Commit | Peran Utama | Rincian Tanggung Jawab & Kontribusi Nyata |
-|:--:|---|---|:---:|---|---|
-| 1 | **Indriani Anwar**<br>`10241036` | `Indri6` | 126 | Backend, Security & DevOps Engineer | • Optimasi performa sistem (paginasi seluruh daftar, agregasi query SQL, eliminasi N+1, caching dashboard dengan auto-invalidation).<br>• Keamanan aplikasi (implementasi `SecurityHeadersMiddleware`, proteksi HSTS, CSP, XSS, sanitasi pemanggilan `env()` di luar config).<br>• Setup deployment Railway & Dockerfile (HTTPS enforcement, penanganan cookie/CSRF 419, seeder idempoten).<br>• Penyusunan dokumen audit teknis, benchmark performa (`docs/performa.md`), dan code review. |
-| 2 | **Falih Dzakwan**<br>`10241028` | `FalihDzakwan1` | 97 | Lead Backend Developer & Release Manager | • Desain arsitektur aplikasi Laravel, routing, model, dan kontroler utama.<br>• Implementasi sistem antrean asynchronous (Database Queue, Event, Listener, Notification).<br>• Otorisasi & pembatasan hak akses (Policies, Gates, pengamanan disk privat berkas submission).<br>• Manajemen branch repositori, review pull request, dan pemeliharaan suite automated testing (CI). |
-| 3 | **Elsya Nur Aulia Handayani**<br>`10241026` | `elsyanrr` | 74 | Database & DevOps / Worker Engineer | • Konfigurasi worker background process (`supervisord.conf`, `deploy.sh`) dan penanganan `failed_jobs`.<br>• Pengujian performa database (mendeteksi lazy loading / N+1 via `preventLazyLoading`).<br>• Antarmuka notifikasi in-app (lonceng notifikasi navbar dan mekanisme polling AJAX unread).<br>• Analisis kerentanan IDOR (`docs/security.md`) dan penyusunan catatan mingguan. |
-| 4 | **Fatika Rizki Syahada**<br>`10241030` | `Fatika` | 44 | Frontend UI/UX & Feature Developer | • Perancangan antarmuka pengguna berbasis Blade, styling CSS/Tailwind, dan kartu ringkasan dashboard.<br>• Implementasi fitur rekap nilai per mata kuliah (tampilan dosen dan riwayat mahasiswa).<br>• Logika pengumpulan tugas (`updateOrCreate` submission) serta validasi batas waktu deadline.<br>• Penambahan migration indeks database untuk optimasi performa query tabel riwayat. |
----
-
-## Teknologi yang Digunakan
-
-| Teknologi | Versi |
-|-----------|-------|
-| Laravel | 12.68.0|
-| PHP | 8.5.10 |
-| MySQL | 8.0.40 |
-| Composer | Latest |
-| Frontend | Blade Template, Tailwind CSS v4, JavaScript, Axios |
-
----
-
-## Jalur Frontend (Minggu 7–16)
-Kelompok kami memilih dan mendaftarkan jalur **Blade**.  
-Detail dokumen pendaftaran resmi dan roadmap pengerjaan dapat dilihat di:  
-📄 **[Dokumen Pendaftaran Jalur Frontend](docs/jalur-frontend.md)**
-
----
-
-## Dokumentasi & Pengujian API
-- **Dokumentasi REST API & Rate Limiting**:  
-  Seluruh endpoint API v1 (Auth, Courses, Assignments, Submissions, Grades, Notifications) dengan rate limiting (60/menit umum, 5/menit login) dan contoh cURL terdokumentasi di:  
-  📄 **[Dokumentasi API Kampus LMS](docs/api.md)**
-
-- **Skrip Pengujian Otorisasi (Prompt C)**:  
-  Skrip pengujian otomatis untuk memvalidasi proteksi autentikasi (401), RBAC (403), IDOR prevention (403), request valid (200/201), dan rate limiting (429):  
-  💻 **[scripts/test-api.sh](scripts/test-api.sh)**  
-  Cara menjalankan:
-  ```bash
-  chmod +x scripts/test-api.sh
-  ./scripts/test-api.sh
-  ```
-
+- [`docs/api.md`](docs/api.md) — kontrak API
+- [`docs/keamanan.md`](docs/keamanan.md) — titik rawan dan penanganannya
+- [`docs/performa.md`](docs/performa.md) — pengukuran sebelum/sesudah
+- [`docs/deployment.md`](docs/deployment.md) — langkah dan kendala
+- [`docs/debugging.md`](docs/debugging.md) — bug yang ditemui
+- [`docs/integrasi.md`](docs/integrasi.md) — hasil uji alur penuh
+- [`docs/testing.md`](docs/testing.md) — daftar test alur kritis dan cakupan pengujian
+- [`docs/jalur-frontend.md`](docs/jalur-frontend.md) — dokumen pendaftaran jalur frontend Blade
