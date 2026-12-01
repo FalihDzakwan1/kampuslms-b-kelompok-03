@@ -6,19 +6,23 @@
         @endphp
 
         {{-- Hero Banner --}}
-        <section class="ocean-banner">
-            <div class="ocean-banner-content">
-                <div class="ocean-banner-left">
-                    <div class="academic-badge">
-                        <span class="academic-badge-dot"></span>
-                        TRANSKRIP AKADEMIK • {{ $student->nim_nip ?? 'MAHASISWA' }}
-                    </div>
+        <section class="relative w-full overflow-hidden rounded-3xl shadow-2xl border border-blue-900/40 mb-8"
+                 style="background: linear-gradient(125deg, #071b34 0%, #0d2f5e 52%, #1a408c 100%);">
+            {{-- Campus Architecture Texture --}}
+            <div class="absolute inset-0 bg-cover bg-center opacity-40 scale-105 transition-transform duration-1000 ease-out hover:scale-100"
+                 style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCUzdctJKq8ITACC1ZzkMsJ8VYNJEE8JXOgaPiK7z8ktVj-9XgcjV3nSyRgrqAfm1TZxGaGFTZJZuHDPU0Bwz8MXw0w7SzQIwMrHWH5gwd8vuikTmvCr-OkI2qqKsJaiXizSz4KKrdmK2C3ZVxS1WAvpNUXeBpR9c2NiBW7CmwQ3FQfIgODAFy50Bemivbxm1izY3UX4JCiOmo2lqr6n5iW__OmUzJCs42LTSEN3QgvvtuUYFAmXHdESVdSlvvqW0Iwufc')"></div>
+            <div class="absolute -top-24 -left-20 w-80 h-80 rounded-full bg-cyan-400/20 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 right-10 w-80 h-80 rounded-full bg-blue-500/25 blur-3xl pointer-events-none"></div>
+            <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(7, 27, 52, 0.95) 0%, rgba(10, 37, 74, 0.84) 48%, rgba(15, 52, 96, 0.35) 100%);"></div>
 
-                    <h1 class="ocean-title">
-                        Transkrip Nilai & Rekap Kehadiran Tugas
+            <div class="relative z-10 px-6 py-10 sm:px-10 sm:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="flex flex-col gap-3.5 max-w-2xl">
+                    <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]"
+                        style="color: #ffffff; font-weight: 800; letter-spacing: -0.025em; font-size: clamp(2.1rem, 3.8vw, 3rem);">
+                        Transkrip Nilai &amp; Rekap Kehadiran Tugas
                     </h1>
 
-                    <p class="ocean-description">
+                    <p class="text-base sm:text-lg leading-relaxed" style="color: #dbeafe;">
                         Pantau ringkasan nilai mata kuliah, tingkat ketepatan pengumpulan tugas, dan unduh dokumen transkrip resmi dalam format PDF.
                     </p>
                 </div>
@@ -26,8 +30,8 @@
                 <div class="flex items-center gap-3 shrink-0">
                     <form action="{{ route('mahasiswa.transcript.export') }}" method="POST">
                         @csrf
-                        <button type="submit" class="btn-primary inline-flex items-center gap-2 cursor-pointer">
-                            <span>⬇</span>
+                        <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-lg shadow-blue-600/30 transition-all duration-200 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
                             <span>Unduh Transkrip PDF</span>
                         </button>
                     </form>

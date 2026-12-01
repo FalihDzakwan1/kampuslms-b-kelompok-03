@@ -7,51 +7,55 @@
     <div class="page-container">
 
         @php
-            $courseTotal = is_countable($courses) ? count($courses) : (method_exists($courses, 'total') ? $courses->total() : $courses->count());
+            $courseTotal = method_exists($courses, 'total') ? $courses->total() : (is_countable($courses) ? count($courses) : $courses->count());
         @endphp
 
         {{-- Flash message ditangani oleh layout global --}}
 
         {{-- Hero Banner --}}
-        <section class="ocean-banner">
-            <div class="ocean-banner-content">
-                <div class="ocean-banner-left">
-                    <div class="academic-badge">
-                        <span class="academic-badge-dot"></span>
-                        SISTEM INFORMASI AKADEMIK • 2024/2025
-                    </div>
+        <section class="relative w-full overflow-hidden rounded-3xl shadow-2xl border border-blue-900/40 mb-8"
+                 style="background: linear-gradient(125deg, #071b34 0%, #0d2f5e 52%, #1a408c 100%);">
+            {{-- Campus Architecture Texture (sama seperti Dashboard) --}}
+            <div class="absolute inset-0 bg-cover bg-center opacity-40 scale-105 transition-transform duration-1000 ease-out hover:scale-100"
+                 style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCUzdctJKq8ITACC1ZzkMsJ8VYNJEE8JXOgaPiK7z8ktVj-9XgcjV3nSyRgrqAfm1TZxGaGFTZJZuHDPU0Bwz8MXw0w7SzQIwMrHWH5gwd8vuikTmvCr-OkI2qqKsJaiXizSz4KKrdmK2C3ZVxS1WAvpNUXeBpR9c2NiBW7CmwQ3FQfIgODAFy50Bemivbxm1izY3UX4JCiOmo2lqr6n5iW__OmUzJCs42LTSEN3QgvvtuUYFAmXHdESVdSlvvqW0Iwufc')"></div>
+            <div class="absolute -top-24 -left-20 w-80 h-80 rounded-full bg-cyan-400/20 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 right-10 w-80 h-80 rounded-full bg-blue-500/25 blur-3xl pointer-events-none"></div>
+            <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(7, 27, 52, 0.95) 0%, rgba(10, 37, 74, 0.84) 48%, rgba(15, 52, 96, 0.35) 100%);"></div>
 
-                    <h1 class="ocean-title">
+            <div class="relative z-10 px-6 py-10 sm:px-10 sm:py-12 flex flex-col gap-7">
+                <div class="flex flex-col gap-3.5 max-w-3xl">
+                    <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]"
+                        style="color: #ffffff; font-weight: 800; letter-spacing: -0.025em; font-size: clamp(2.25rem, 4vw, 3.25rem);">
                         Daftar Mata Kuliah
                     </h1>
 
-                    <p class="ocean-description">
+                    <p class="text-base sm:text-lg leading-relaxed" style="color: #dbeafe;">
                         Kelola, jelajahi, dan ikuti mata kuliah aktif di lingkungan Institut Teknologi Kalimantan semester ini secara terpadu.
                     </p>
+                </div>
 
-                    <div class="hero-stats">
-                        <div class="hero-stat">
-                            <div class="hero-stat-icon">📚</div>
-                            <div class="hero-stat-body">
-                                <span class="hero-stat-label">TOTAL MATA KULIAH</span>
-                                <span class="hero-stat-value">{{ $courseTotal }} Mata Kuliah</span>
-                            </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl">
+                    <div class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg shrink-0">📚</div>
+                        <div class="flex flex-col">
+                            <span class="text-[10px] font-bold uppercase tracking-wider" style="color: #93c5fd;">Total Mata Kuliah</span>
+                            <span class="text-base font-bold" style="color: #ffffff;">{{ $courseTotal }} Mata Kuliah</span>
                         </div>
+                    </div>
 
-                        <div class="hero-stat">
-                            <div class="hero-stat-icon">🎓</div>
-                            <div class="hero-stat-body">
-                                <span class="hero-stat-label">PERIODE</span>
-                                <span class="hero-stat-value">Semester Ganjil</span>
-                            </div>
+                    <div class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg shrink-0">🎓</div>
+                        <div class="flex flex-col">
+                            <span class="text-[10px] font-bold uppercase tracking-wider" style="color: #93c5fd;">Periode</span>
+                            <span class="text-base font-bold" style="color: #ffffff;">Semester Ganjil</span>
                         </div>
+                    </div>
 
-                        <div class="hero-stat">
-                            <div class="hero-stat-icon">⭐</div>
-                            <div class="hero-stat-body">
-                                <span class="hero-stat-label">BEBAN MAKSIMAL</span>
-                                <span class="hero-stat-value">24 SKS</span>
-                            </div>
+                    <div class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg shrink-0">⭐</div>
+                        <div class="flex flex-col">
+                            <span class="text-[10px] font-bold uppercase tracking-wider" style="color: #93c5fd;">Beban Maksimal</span>
+                            <span class="text-base font-bold" style="color: #ffffff;">24 SKS</span>
                         </div>
                     </div>
                 </div>
