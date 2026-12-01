@@ -19,7 +19,7 @@
 
         {{-- Card Statistik Rekap Nilai (No. 7) --}}
         @if($totalCollected > 0)
-            <div class="grid grid-cols-3 gap-4 mb-6">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                 <div class="p-5 bg-blue-50 rounded-2xl border border-blue-100 text-center shadow-sm">
                     <p class="text-3xl font-extrabold text-blue-700">{{ $totalCollected }}</p>
                     <p class="text-xs text-blue-500 mt-1 font-semibold uppercase tracking-wide">Tugas Dikumpulkan</p>
@@ -38,7 +38,8 @@
         {{-- Tabel Riwayat Submissions --}}
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             @if($submissions->count())
-                <table class="w-full text-left border-collapse">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                             <th class="py-4 px-6">Mata Kuliah & Tugas</th>
@@ -101,7 +102,8 @@
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
+                    </table>
+                </div>
 
                 @if(method_exists($submissions, 'hasPages') && $submissions->hasPages())
                     <div class="p-4 sm:p-6 border-t border-gray-100">

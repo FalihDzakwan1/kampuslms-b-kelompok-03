@@ -4,23 +4,23 @@
             <a href="{{ route(auth()->user()->role . '.courses.index') }}" class="text-blue-600 hover:underline text-sm">← Kembali ke Daftar Mata Kuliah</a>
         </div>
 
-        <div class="course-detail bg-white rounded-2xl shadow-lg border border-gray-100 mx-auto">
-            <div class="course-detail__header flex justify-between items-start">
-                <div>
+        <div class="course-detail w-full min-w-0 bg-white rounded-2xl shadow-lg border border-gray-100 mx-auto">
+            <div class="course-detail__header flex flex-wrap justify-between items-start gap-3">
+                <div class="min-w-0 flex-1">
                     <p class="course-detail__eyebrow">Detail Mata Kuliah</p>
-                    <h1 class="text-3xl font-bold text-gray-800">{{ $course->name }}</h1>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 break-words">{{ $course->name }}</h1>
                 </div>
 
                 @if ($course->status === 'active')
-                    <span class="flex items-center gap-2 px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold uppercase">
+                    <span class="flex items-center gap-2 px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold uppercase shrink-0">
                         <span class="w-2 h-2 rounded-full bg-green-500"></span> Aktif
                     </span>
                 @elseif ($course->status === 'archived')
-                    <span class="flex items-center gap-2 px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-bold uppercase">
+                    <span class="flex items-center gap-2 px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-bold uppercase shrink-0">
                         <span class="w-2 h-2 rounded-full bg-yellow-500"></span> Arsip
                     </span>
                 @else
-                    <span class="flex items-center gap-2 px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-bold uppercase">
+                    <span class="flex items-center gap-2 px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-bold uppercase shrink-0">
                         <span class="w-2 h-2 rounded-full bg-gray-400"></span> Draft
                     </span>
                 @endif
@@ -37,17 +37,17 @@
                 </div>
                 <div>
                     <span>Dosen Pengampu</span>
-                    <strong>{{ $course->lecturer->name ?? '-' }}</strong>
+                    <strong class="break-words">{{ $course->lecturer->name ?? '-' }}</strong>
                 </div>
             </div>
 
-            <div class="mb-8 p-6 bg-gray-50 rounded-xl border border-gray-100">
+            <div class="mb-8 p-4 sm:p-6 bg-gray-50 rounded-xl border border-gray-100">
                 <h3 class="text-sm font-semibold text-gray-700 mb-2">Deskripsi</h3>
-                <p class="text-gray-600 leading-relaxed">{{ $course->description ?? 'Belum ada deskripsi untuk mata kuliah ini.' }}</p>
+                <p class="text-gray-600 leading-relaxed break-words">{{ $course->description ?? 'Belum ada deskripsi untuk mata kuliah ini.' }}</p>
             </div>
 
             {{-- Section 1: Materi Pembelajaran --}}
-            <div class="mb-10 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+            <div class="mb-10 bg-white rounded-2xl p-4 sm:p-6 border border-gray-100 shadow-sm">
                 <div class="flex flex-wrap items-center justify-between gap-4 mb-4 pb-3 border-b border-gray-100">
                     <div class="flex items-center gap-2">
                         <span class="text-xl">📂</span>
@@ -57,7 +57,7 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         @can('create', [App\Models\Material::class, $course])
                             <a href="{{ route(auth()->user()->role . '.courses.materials.create', $course) }}" class="btn-primary text-xs px-4 py-2">
                                 + Tambah Materi
@@ -72,54 +72,54 @@
                 @if($course->materials->count())
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         @foreach($course->materials->take(6) as $material)
-                            <div class="p-4 rounded-xl border border-gray-100 bg-gray-50/60 hover:bg-gray-50 hover:border-blue-200 transition flex items-start justify-between gap-3">
+                            <div class="p-4 rounded-xl border border-gray-100 bg-gray-50/60 hover:bg-gray-50 hover:border-blue-200 transition flex flex-col justify-between gap-3 min-w-0 overflow-hidden">
                                 @php
                                     $ext = strtoupper(pathinfo($material->original_name ?? '', PATHINFO_EXTENSION));
                                 @endphp
-                                <div class="flex items-start gap-3">
+                                <div class="flex items-start gap-3 min-w-0 w-full">
                                     @if($material->type === 'file')
                                         <a href="{{ route('materials.preview', $material) }}" target="_blank"
                                             title="Klik untuk pratinjau berkas di tab baru"
-                                            class="text-2xl mt-0.5 hover:scale-110 transition-transform inline-block">
+                                            class="text-2xl mt-0.5 hover:scale-110 transition-transform inline-block shrink-0">
                                             @if($ext === 'PDF') 📕 @elseif(in_array($ext, ['PPTX', 'PPT'])) 📊 @elseif(in_array($ext, ['DOCX', 'DOC'])) 📝 @else 📄 @endif
                                         </a>
                                     @else
-                                        <span class="text-2xl mt-0.5">🔗</span>
+                                        <span class="text-2xl mt-0.5 shrink-0">🔗</span>
                                     @endif
-                                    <div>
+                                    <div class="min-w-0 flex-1">
                                         <div class="flex items-center gap-1.5 flex-wrap">
-                                            <h4 class="font-bold text-sm text-gray-900 line-clamp-1">{{ $material->title }}</h4>
+                                            <h4 class="font-bold text-sm text-gray-900 break-words">{{ $material->title }}</h4>
                                             @if($material->type === 'file' && $ext)
-                                                <span class="px-1.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold rounded">
+                                                <span class="px-1.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold rounded shrink-0">
                                                     {{ $ext }}
                                                 </span>
                                             @endif
                                         </div>
-                                        <p class="text-xs text-gray-500 mt-0.5 line-clamp-2">{{ $material->description ?? 'Tidak ada deskripsi.' }}</p>
+                                        <p class="text-xs text-gray-500 mt-0.5 line-clamp-2 break-words">{{ $material->description ?? 'Tidak ada deskripsi.' }}</p>
                                         @if($material->type === 'file' && $material->original_name)
-                                            <div class="mt-1">
+                                            <div class="mt-1.5">
                                                 <a href="{{ route('materials.preview', $material) }}" target="_blank"
-                                                    class="text-[11px] text-gray-600 hover:text-purple-600 hover:underline font-medium inline-flex items-center gap-1 line-clamp-1 transition"
+                                                    class="text-[11px] text-gray-600 hover:text-purple-600 hover:underline font-medium flex items-center gap-1 max-w-full transition"
                                                     title="Pratinjau berkas di tab baru">
-                                                    <span>{{ $material->original_name }}</span>
-                                                    <span class="text-[10px] text-purple-500">⛶</span>
+                                                    <span class="truncate">{{ $material->original_name }}</span>
+                                                    <span class="text-[10px] text-purple-500 shrink-0">⛶</span>
                                                     @if($material->formatted_file_size)
-                                                        <span class="text-gray-400 font-normal">· {{ $material->formatted_file_size }}</span>
+                                                        <span class="text-gray-400 font-normal whitespace-nowrap shrink-0">· {{ $material->formatted_file_size }}</span>
                                                     @endif
                                                 </a>
                                             </div>
                                         @endif
-                                        <span class="text-[11px] text-gray-400 mt-1 block">Oleh: {{ $material->uploader->name ?? 'Dosen' }}</span>
+                                        <span class="text-[11px] text-gray-400 mt-1 block truncate">Oleh: {{ $material->uploader->name ?? 'Dosen' }}</span>
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
+                                <div class="flex flex-wrap items-center justify-end gap-1.5 pt-2.5 border-t border-gray-200/70">
                                     @if($material->type === 'file')
                                         @if($ext === 'PDF')
-                                            <a href="{{ route('materials.preview', $material) }}" target="_blank" class="text-xs font-semibold text-emerald-600 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
+                                            <a href="{{ route('materials.preview', $material) }}" target="_blank" class="text-xs font-semibold text-emerald-600 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition inline-flex items-center gap-1">
                                                 👁 Pratinjau
                                             </a>
                                         @endif
-                                        <a href="{{ route('materials.download', $material) }}" class="text-xs font-semibold text-purple-600 hover:text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-200 px-2.5 py-1.5 rounded-lg transition">
+                                        <a href="{{ route('materials.download', $material) }}" class="text-xs font-semibold text-purple-600 hover:text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-200 px-2.5 py-1.5 rounded-lg transition inline-flex items-center gap-1">
                                             ⬇ Unduh
                                         </a>
                                     @endif
@@ -144,7 +144,7 @@
             </div>
 
             {{-- Section 2: Tugas & Aktivitas Perkuliahan --}}
-            <div class="mb-10 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+            <div class="mb-10 bg-white rounded-2xl p-4 sm:p-6 border border-gray-100 shadow-sm">
                 <div class="flex flex-wrap items-center justify-between gap-4 mb-4 pb-3 border-b border-gray-100">
                     <div class="flex items-center gap-2">
                         <span class="text-xl">📝</span>
@@ -154,7 +154,7 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         @can('create', [App\Models\Assignment::class, $course])
                             <a href="{{ route(auth()->user()->role . '.courses.assignments.create', $course) }}" class="btn-primary text-xs px-4 py-2">
                                 + Buat Tugas Baru
@@ -175,11 +175,11 @@
                                     : null;
                             @endphp
                             <div class="p-4 rounded-xl border border-gray-100 bg-gray-50/60 hover:bg-gray-50 hover:border-blue-200 transition flex flex-wrap items-center justify-between gap-4">
-                                <div class="flex items-center gap-3">
-                                    <span class="text-2xl">📋</span>
-                                    <div>
-                                        <div class="flex items-center gap-2">
-                                            <h4 class="font-bold text-sm text-gray-900">{{ $assignment->title }}</h4>
+                                <div class="flex items-center gap-3 min-w-0 flex-1">
+                                    <span class="text-2xl shrink-0">📋</span>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <h4 class="font-bold text-sm text-gray-900 break-words">{{ $assignment->title }}</h4>
                                             @if($assignment->status === 'published')
                                                 <span class="px-2 py-0.5 bg-green-100 text-green-700 text-[10px] font-bold rounded-full">Aktif</span>
                                             @else
@@ -194,7 +194,7 @@
                                     </div>
                                 </div>
 
-                                <div class="flex items-center gap-3">
+                                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                                     @if(auth()->user()->role === 'mahasiswa')
                                         @if($mySubmission)
                                             <span class="px-3 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded-full flex items-center gap-1">
@@ -233,7 +233,7 @@
 
             {{-- Section 3: Rekap Nilai (No. 7) — Dosen & Mahasiswa --}}
             @if(isset($rekap) && $rekap !== null)
-                <div class="mb-10 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+                <div class="mb-10 bg-white rounded-2xl p-4 sm:p-6 border border-gray-100 shadow-sm min-w-0 overflow-hidden">
                     <div class="flex items-center gap-2 mb-4 pb-3 border-b border-gray-100">
                         <span class="text-xl">📊</span>
                         <div>
@@ -320,7 +320,7 @@
                             $avgScore       = $rekap['avgScore'];
                         @endphp
 
-                        <div class="grid grid-cols-3 gap-4 mb-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
                             <div class="p-4 bg-blue-50 rounded-xl border border-blue-100 text-center">
                                 <p class="text-2xl font-extrabold text-blue-700">{{ $totalCollected }}</p>
                                 <p class="text-xs text-blue-500 mt-1 font-medium">Tugas Dikumpulkan</p>

@@ -28,22 +28,37 @@
     {{-- ========================================================= --}}
     {{-- NAVBAR --}}
     {{-- ========================================================= --}}
-    <header class="sticky top-0 z-50 bg-[#0a2540]/95 backdrop-blur-md border-b border-slate-700/60 text-white">
+    <header class="sticky top-0 z-50 w-full bg-[#0a2540]/95 backdrop-blur-md border-b border-slate-700/60 text-white">
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
 
             {{-- Logo + Navigation --}}
-            <div class="flex items-center gap-8">
+            <div class="flex items-center gap-2.5 sm:gap-4 md:gap-8 min-w-0">
+
+                {{-- Tombol Menu Mobile --}}
+                @auth
+                    <button
+                        type="button"
+                        id="mobile-menu-btn"
+                        class="md:hidden p-2 -ml-1 text-slate-300 hover:text-white hover:bg-white/10 rounded-xl transition focus:outline-none shrink-0"
+                        aria-label="Buka menu navigasi"
+                        aria-expanded="false"
+                    >
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                @endauth
 
                 {{-- Logo --}}
                 <a
                     href="{{ route('dashboard') }}"
-                    class="flex items-center gap-3"
+                    class="flex items-center gap-2 sm:gap-3 shrink-0"
                 >
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-md shadow-blue-500/25">
+                    <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-md shadow-blue-500/25 shrink-0">
 
                         <svg
-                            class="w-6 h-6 text-white"
+                            class="w-5 h-5 sm:w-6 sm:h-6 text-white"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -65,7 +80,7 @@
 
                     </div>
 
-                    <span class="text-2xl font-bold tracking-tight text-white">
+                    <span class="text-lg sm:text-2xl font-bold tracking-tight text-white">
                         Kampus<span class="text-sky-400 font-extrabold">LMS</span>
                     </span>
                 </a>
@@ -113,7 +128,7 @@
 
             {{-- User Area --}}
             @auth
-                <div class="flex items-center gap-3 sm:gap-4">
+                <div class="flex items-center gap-1.5 sm:gap-3 lg:gap-4 shrink-0">
 
                     {{-- [ACCPT-NAVBAR-BELL] Lonceng Notifikasi & Dropdown --}}
                     <div class="relative" id="notif-wrapper">
@@ -139,7 +154,7 @@
                         {{-- Dropdown Notifikasi --}}
                         <div
                             id="notif-dropdown"
-                            class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-[#0a2540] border border-slate-700 rounded-2xl shadow-2xl py-2 z-50 text-slate-200"
+                            class="hidden fixed inset-x-3 top-[4.25rem] sm:inset-x-auto sm:absolute sm:right-0 sm:top-auto sm:mt-2 sm:w-96 bg-[#0a2540] border border-slate-700 rounded-2xl shadow-2xl py-2 z-50 text-slate-200"
                         >
                             <div class="px-4 py-2.5 border-b border-slate-700/60 flex items-center justify-between">
                                 <span class="font-bold text-sm text-white flex items-center gap-2">
@@ -168,7 +183,7 @@
                     </div>
 
                     {{-- Role --}}
-                    <span class="px-3.5 py-1 text-xs font-bold uppercase tracking-wider bg-blue-500/20 text-cyan-300 border border-blue-400/40 rounded-full">
+                    <span class="hidden sm:inline-flex px-3.5 py-1 text-xs font-bold uppercase tracking-wider bg-blue-500/20 text-cyan-300 border border-blue-400/40 rounded-full">
                         {{ auth()->user()->role }}
                     </span>
 
@@ -213,7 +228,7 @@
 
                         <button
                             type="submit"
-                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-medium text-rose-300 hover:text-white bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/60 hover:border-rose-600 rounded-lg transition-all"
+                            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium text-rose-300 hover:text-white bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/60 hover:border-rose-600 rounded-lg transition-all whitespace-nowrap"
                         >
                             Keluar
 
@@ -238,13 +253,55 @@
 
         </div>
 
+        {{-- Drawer Navigasi Mobile --}}
+        @auth
+            <nav id="mobile-nav" class="hidden md:hidden border-t border-slate-700/60 bg-[#0a2540] px-4 py-3 space-y-1">
+                <div class="flex items-center justify-between px-3 py-2 mb-2 rounded-xl bg-white/5 border border-white/10">
+                    <span class="text-xs font-medium text-slate-200 truncate mr-2">{{ auth()->user()->name }}</span>
+                    <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-blue-500/20 text-cyan-300 border border-blue-400/40 rounded-full shrink-0">
+                        {{ auth()->user()->role }}
+                    </span>
+                </div>
+
+                <a
+                    href="{{ route('dashboard') }}"
+                    class="block px-3 py-2 text-sm font-semibold {{ request()->routeIs('dashboard') ? 'text-white bg-white/10' : 'text-slate-300 hover:text-white hover:bg-white/10' }} rounded-lg transition"
+                >
+                    Dashboard
+                </a>
+
+                <a
+                    href="{{ route(auth()->user()->role . '.courses.index') }}"
+                    class="block px-3 py-2 text-sm font-semibold {{ request()->routeIs('*courses*') ? 'text-white bg-white/10' : 'text-slate-300 hover:text-white hover:bg-white/10' }} rounded-lg transition"
+                >
+                    Mata Kuliah
+                </a>
+
+                @if(auth()->user()->role === 'mahasiswa')
+                    <a
+                        href="{{ route('mahasiswa.transcript.index') }}"
+                        class="block px-3 py-2 text-sm font-semibold {{ request()->routeIs('mahasiswa.transcript.*') ? 'text-white bg-white/10' : 'text-slate-300 hover:text-white hover:bg-white/10' }} rounded-lg transition"
+                    >
+                        Transkrip
+                    </a>
+                @endif
+
+                <a
+                    href="{{ route('tentang') }}"
+                    class="block px-3 py-2 text-sm font-medium {{ request()->routeIs('tentang') ? 'text-white bg-white/10' : 'text-slate-300 hover:text-white hover:bg-white/10' }} rounded-lg transition"
+                >
+                    Tentang
+                </a>
+            </nav>
+        @endauth
+
     </header>
 
 
     {{-- ========================================================= --}}
     {{-- CONTENT --}}
     {{-- ========================================================= --}}
-    <main class="flex-1">
+    <main class="flex-1 min-w-0">
 
         {{-- Flash Messages --}}
         @if (session('success'))
@@ -297,6 +354,8 @@
 
             </div>
 
+        </div>
+
     </footer>
 
     {{-- Script Navigasi Tombol Kembali --}}
@@ -331,6 +390,22 @@
             });
         });
     </script>
+
+    {{-- Script Toggle Menu Mobile --}}
+    @auth
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileNav = document.getElementById('mobile-nav');
+            if (mobileMenuBtn && mobileNav) {
+                mobileMenuBtn.addEventListener('click', () => {
+                    const isHidden = mobileNav.classList.toggle('hidden');
+                    mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+                });
+            }
+        });
+    </script>
+    @endauth
 
     {{-- [ACCPT-NOTIF-POLLING] Script Polling Notifikasi Navbar --}}
     @auth
