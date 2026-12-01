@@ -74,7 +74,7 @@
                     type="text"
                     name="q"
                     value="{{ request('q') }}"
-                    placeholder="Cari kode mata kuliah, nama kelas, atau dosen..."
+                    placeholder="Cari kode, nama MK, atau dosen..."
                 >
             </div>
 

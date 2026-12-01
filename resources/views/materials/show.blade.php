@@ -1,6 +1,6 @@
 <x-layout title="{{ $material->title }} | KampusLMS">
     <div class="page-container max-w-4xl">
-        <div class="mb-6 flex justify-between items-center">
+        <div class="mb-6 flex flex-wrap justify-between items-center gap-3">
             <a href="{{ route(auth()->user()->role . '.courses.materials.index', $material->course) }}" class="text-blue-600 hover:underline text-sm font-medium">
                 ← Kembali ke Daftar Materi
             </a>
@@ -15,7 +15,7 @@
         </div>
 
         {{-- Kartu Detail Materi --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 mb-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-8 mb-6">
             <div class="flex items-center gap-2 mb-3 flex-wrap">
                 <span class="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full">
                     {{ $material->course->code }} — {{ $material->course->name }}
@@ -45,11 +45,11 @@
                 @endif
             </div>
 
-            <h1 class="text-3xl font-bold text-gray-900 mb-3">{{ $material->title }}</h1>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3 break-words">{{ $material->title }}</h1>
 
-            <div class="flex items-center gap-4 text-xs text-gray-500 pb-6 border-b border-gray-100 flex-wrap">
+            <div class="flex items-center gap-x-4 gap-y-1 text-xs text-gray-500 pb-6 border-b border-gray-100 flex-wrap">
                 <span>Diunggah oleh: <strong class="text-gray-700">{{ $material->uploader->name ?? 'Dosen Pengampu' }}</strong></span>
-                <span>•</span>
+                <span class="hidden sm:inline">•</span>
                 <span>Waktu Unggah: <strong class="text-gray-700">{{ $material->created_at->translatedFormat('d M Y, H:i') }}</strong></span>
             </div>
 
@@ -57,33 +57,33 @@
             @if($material->description)
                 <div class="my-6">
                     <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Deskripsi Materi</h3>
-                    <div class="p-5 bg-gray-50 rounded-xl text-gray-700 text-sm leading-relaxed whitespace-pre-line border border-gray-100">
+                    <div class="p-4 sm:p-5 bg-gray-50 rounded-xl text-gray-700 text-sm leading-relaxed whitespace-pre-line border border-gray-100 break-words">
                         {{ $material->description }}
                     </div>
                 </div>
             @endif
 
             {{-- Konten Utama Materi (File atau Link) --}}
-            <div class="mt-6 p-6 rounded-2xl border {{ $material->type === 'file' ? 'bg-purple-50/50 border-purple-100' : 'bg-cyan-50/50 border-cyan-100' }}">
+            <div class="mt-6 p-4 sm:p-6 rounded-2xl border {{ $material->type === 'file' ? 'bg-purple-50/50 border-purple-100' : 'bg-cyan-50/50 border-cyan-100' }}">
                 @if($material->type === 'file' && $material->file_path)
-                    <div class="flex items-center justify-between flex-wrap gap-4">
-                        <div class="flex items-center gap-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
                             <a href="{{ route('materials.preview', $material) }}" target="_blank"
                                 title="Klik untuk pratinjau berkas di tab baru"
-                                class="text-4xl hover:scale-110 transition-transform duration-150 inline-block">
+                                class="text-3xl sm:text-4xl hover:scale-110 transition-transform duration-150 inline-block shrink-0">
                                 @php
                                     $ext = strtoupper(pathinfo($material->original_name ?? '', PATHINFO_EXTENSION));
                                 @endphp
                                 @if($ext === 'PDF') 📕 @elseif(in_array($ext, ['PPTX', 'PPT'])) 📊 @elseif(in_array($ext, ['DOCX', 'DOC'])) 📝 @else 📄 @endif
                             </a>
-                            <div>
+                            <div class="min-w-0 flex-1">
                                 <a href="{{ route('materials.preview', $material) }}" target="_blank"
-                                    class="text-base font-bold text-gray-800 hover:text-purple-600 hover:underline transition inline-flex items-center gap-1.5"
+                                    class="text-sm sm:text-base font-bold text-gray-800 hover:text-purple-600 hover:underline transition inline-flex items-start gap-1.5 max-w-full"
                                     title="Klik untuk pratinjau berkas di tab baru">
-                                    <span>{{ $material->original_name ?? 'Berkas Materi Perkuliahan' }}</span>
-                                    <span class="text-xs text-purple-500 font-normal">⛶</span>
+                                    <span class="break-all">{{ $material->original_name ?? 'Berkas Materi Perkuliahan' }}</span>
+                                    <span class="text-xs text-purple-500 font-normal shrink-0">⛶</span>
                                 </a>
-                                <div class="flex items-center gap-2 text-xs text-gray-500 mt-1">
+                                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-500 mt-1">
                                     <span>
                                         {{ $material->formatted_file_size ?? 'Dokumen Perkuliahan' }}
                                     </span>
@@ -93,7 +93,7 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
                             @if($ext === 'PDF')
                                 <a href="{{ route('materials.preview', $material) }}" target="_blank"
                                     class="px-4 py-2.5 rounded-xl bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 font-semibold text-xs transition flex items-center gap-1.5 shadow-sm">
@@ -164,16 +164,16 @@
                     @if($ext === 'PDF')
                         {{-- Viewer PDF Interaktif --}}
                         <div class="rounded-2xl overflow-hidden border border-gray-200 bg-gray-900 shadow-sm">
-                            <div class="p-3 bg-gray-800 text-gray-200 text-xs flex justify-between items-center px-4">
-                                <div class="flex items-center gap-2">
-                                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                                    <span class="font-medium text-gray-300">{{ $material->original_name }}</span>
-                                    <span class="text-gray-400">({{ $material->formatted_file_size ?? 'Dokumen PDF' }})</span>
+                            <div class="p-3 bg-gray-800 text-gray-200 text-xs flex flex-wrap justify-between items-center gap-2 px-4">
+                                <div class="flex items-center gap-2 min-w-0 flex-1">
+                                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                                    <span class="font-medium text-gray-300 truncate">{{ $material->original_name }}</span>
+                                    <span class="text-gray-400 shrink-0">({{ $material->formatted_file_size ?? 'Dokumen PDF' }})</span>
                                 </div>
-                                <span class="text-[11px] text-gray-400">Disk Privat Terproteksi</span>
+                                <span class="text-[11px] text-gray-400 hidden sm:inline shrink-0">Disk Privat Terproteksi</span>
                             </div>
                             <iframe src="{{ route('materials.preview', $material) }}#toolbar=1"
-                                class="w-full h-[750px] border-0 bg-white"
+                                class="w-full h-[450px] sm:h-[750px] border-0 bg-white"
                                 title="Pratinjau PDF {{ $material->title }}">
                                 <div class="p-8 text-center bg-white text-gray-600 text-sm">
                                     <p class="mb-3">Peramban Anda tidak mendukung penampil PDF tertanam.</p>
@@ -185,11 +185,11 @@
                         </div>
                     @else
                         {{-- Card Preview Format Lain (PPTX / DOCX) --}}
-                        <div class="p-8 bg-gray-50 rounded-2xl border border-gray-200 text-center">
+                        <div class="p-5 sm:p-8 bg-gray-50 rounded-2xl border border-gray-200 text-center">
                             <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-white shadow-sm flex items-center justify-center text-3xl border border-gray-100">
                                 @if(in_array($ext, ['PPTX', 'PPT'])) 📊 @elseif(in_array($ext, ['DOCX', 'DOC'])) 📝 @else 📄 @endif
                             </div>
-                            <h4 class="text-base font-bold text-gray-800 mb-1">
+                            <h4 class="text-sm sm:text-base font-bold text-gray-800 mb-1 break-all">
                                 Berkas Presentasi / Dokumen: {{ $material->original_name }}
                             </h4>
                             <p class="text-xs text-gray-500 max-w-md mx-auto mb-4 leading-relaxed">
