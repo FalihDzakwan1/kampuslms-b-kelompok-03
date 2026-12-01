@@ -1,7 +1,7 @@
 <x-layout title="Daftar Materi - {{ $course->name }} | KampusLMS">
     <div class="page-container">
         {{-- Navigasi Balik --}}
-        <div class="mb-6 flex justify-between items-center">
+        <div class="mb-6 flex flex-wrap justify-between items-center gap-3">
             <a href="{{ route(auth()->user()->role . '.courses.show', $course) }}" class="text-blue-600 hover:underline text-sm font-medium">
                 ← Kembali ke Detail Mata Kuliah
             </a>
@@ -14,16 +14,17 @@
         </div>
 
         {{-- Header Kartu Mata Kuliah --}}
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
+        <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 mb-6">
             <span class="text-xs font-bold uppercase tracking-wider text-blue-600">{{ $course->code }}</span>
-            <h1 class="text-2xl font-bold text-gray-800 mt-1">{{ $course->name }}</h1>
+            <h1 class="text-xl sm:text-2xl font-bold text-gray-800 mt-1 break-words">{{ $course->name }}</h1>
             <p class="text-gray-500 text-sm mt-1">Koleksi modul, slide presentasi, dokumen, dan tautan referensi perkuliahan.</p>
         </div>
 
         {{-- Daftar Materi --}}
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             @if($materials->count())
-                <table class="w-full text-left border-collapse">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                             <th class="py-4 px-6">Materi</th>
@@ -114,7 +115,8 @@
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
+                    </table>
+                </div>
 
                 @if(method_exists($materials, 'hasPages') && $materials->hasPages())
                     <div class="p-4 sm:p-6 border-t border-gray-100">

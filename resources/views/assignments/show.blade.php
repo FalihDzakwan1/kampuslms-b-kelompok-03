@@ -1,6 +1,6 @@
 <x-layout title="{{ $assignment->title }} | KampusLMS">
     <div class="page-container max-w-4xl">
-        <div class="mb-6 flex justify-between items-center">
+        <div class="mb-6 flex flex-wrap justify-between items-center gap-3">
             <a href="{{ route(auth()->user()->role . '.courses.assignments.index', $assignment->course) }}" class="text-blue-600 hover:underline text-sm font-medium">
                 ← Kembali ke Daftar Tugas
             </a>
@@ -15,8 +15,8 @@
         </div>
 
         {{-- Kartu Detail Tugas --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 mb-6">
-            <div class="flex items-center gap-2 mb-3">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-8 mb-6">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
                 <span class="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full">
                     {{ $assignment->course->code }} — {{ $assignment->course->name }}
                 </span>
@@ -27,7 +27,7 @@
                 @endif
             </div>
 
-            <h1 class="text-3xl font-bold text-gray-900 mb-4">{{ $assignment->title }}</h1>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-4 break-words">{{ $assignment->title }}</h1>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-gray-50 rounded-xl text-sm mb-6">
                 <div>

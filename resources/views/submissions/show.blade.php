@@ -1,7 +1,7 @@
 <x-layout title="Detail Pengumpulan Tugas | KampusLMS">
     <div class="page-container max-w-4xl">
         {{-- Navigasi Balik --}}
-        <div class="mb-6 flex justify-between items-center">
+        <div class="mb-6 flex flex-wrap justify-between items-center gap-3">
             @if(auth()->user()->role === 'mahasiswa')
                 <a href="{{ route('mahasiswa.submissions.index') }}" class="text-blue-600 hover:underline text-sm font-medium">
                     ← Kembali ke Riwayat Tugas
@@ -14,8 +14,8 @@
         </div>
 
         {{-- Kartu Info Tugas & Pengumpulan --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 mb-6">
-            <div class="flex items-center gap-2 mb-3">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-8 mb-6">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
                 <span class="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full">
                     {{ $submission->assignment->course->code ?? '' }} — {{ $submission->assignment->course->name ?? '' }}
                 </span>
@@ -52,21 +52,21 @@
             @endphp
 
             {{-- Berkas yang Dikumpulkan --}}
-            <div class="p-6 bg-blue-50/50 rounded-2xl border border-blue-100 mb-6 flex items-center justify-between flex-wrap gap-4">
-                <div class="flex items-center gap-3">
+            <div class="p-4 sm:p-6 bg-blue-50/50 rounded-2xl border border-blue-100 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
                     <a href="{{ route('submissions.preview', $submission) }}" target="_blank"
                         title="Klik untuk pratinjau berkas di tab baru"
-                        class="text-3xl hover:scale-110 transition-transform duration-150 inline-block">
+                        class="text-3xl hover:scale-110 transition-transform duration-150 inline-block shrink-0">
                         @if($isPdf) 📕 @else 📁 @endif
                     </a>
-                    <div>
+                    <div class="min-w-0 flex-1">
                         <a href="{{ route('submissions.preview', $submission) }}" target="_blank"
-                            class="text-sm font-bold text-gray-800 hover:text-blue-600 hover:underline transition inline-flex items-center gap-1.5"
+                            class="text-sm font-bold text-gray-800 hover:text-blue-600 hover:underline transition inline-flex items-start gap-1.5 max-w-full"
                             title="Klik untuk pratinjau berkas di tab baru">
-                            <span>{{ $submission->original_name ?? 'Berkas Tugas' }}</span>
-                            <span class="text-xs text-blue-500 font-normal">⛶</span>
+                            <span class="break-all">{{ $submission->original_name ?? 'Berkas Tugas' }}</span>
+                            <span class="text-xs text-blue-500 font-normal shrink-0">⛶</span>
                         </a>
-                        <p class="text-xs text-gray-500 mt-0.5 flex items-center gap-2">
+                        <p class="text-xs text-gray-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                             <span>{{ $submission->formatted_file_size ?? 'Dokumen' }}</span>
                             <span>•</span>
                             <span class="text-blue-700 font-medium">Tersimpan di Disk Privat KampusLMS</span>
@@ -74,7 +74,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
                     <a href="{{ route('submissions.preview', $submission) }}" target="_blank"
                         class="px-4 py-2.5 rounded-xl bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 font-semibold text-xs transition flex items-center gap-1.5 shadow-sm">
                         <span>👁 Pratinjau Berkas</span>
@@ -89,13 +89,13 @@
             {{-- Viewer PDF Interaktif Jika Berkas Berformat PDF --}}
             @if($isPdf && $submission->file_path)
                 <div class="mb-6 rounded-2xl overflow-hidden border border-gray-200 bg-gray-900 shadow-sm">
-                    <div class="p-3 bg-gray-800 text-gray-200 text-xs flex justify-between items-center px-4">
-                        <div class="flex items-center gap-2">
-                            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                            <span class="font-medium text-gray-300">Pratinjau Jawaban Mahasiswa: {{ $submission->original_name }}</span>
-                            <span class="text-gray-400">({{ $submission->formatted_file_size ?? 'Dokumen PDF' }})</span>
+                    <div class="p-3 bg-gray-800 text-gray-200 text-xs flex flex-wrap justify-between items-center gap-2 px-4">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span class="font-medium text-gray-300 truncate">Pratinjau Jawaban Mahasiswa: {{ $submission->original_name }}</span>
+                            <span class="text-gray-400 shrink-0">({{ $submission->formatted_file_size ?? 'Dokumen PDF' }})</span>
                         </div>
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-3 shrink-0">
                             <span class="text-[11px] text-gray-400 hidden sm:inline">Disk Privat Terproteksi</span>
                             <a href="{{ route('submissions.preview', $submission) }}" target="_blank"
                                 class="text-xs text-blue-300 hover:text-blue-100 font-medium underline flex items-center gap-1">
@@ -104,7 +104,7 @@
                         </div>
                     </div>
                     <iframe src="{{ route('submissions.preview', $submission) }}#toolbar=1"
-                        class="w-full h-[650px] border-0 bg-white"
+                        class="w-full h-[420px] sm:h-[650px] border-0 bg-white"
                         title="Pratinjau PDF {{ $submission->original_name }}">
                     </iframe>
                 </div>

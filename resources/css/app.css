@@ -16,6 +16,12 @@
    GLOBAL BACKGROUND
 ================================== */
 
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
 body {
     min-height: 100vh;
 
@@ -178,6 +184,9 @@ tbody tr:hover {
 
 .course-card {
     background: white;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 
     @apply rounded-2xl shadow-lg p-8;
 }
@@ -188,14 +197,26 @@ tbody tr:hover {
 ================================== */
 
 .course-detail {
+    width: 100%;
+    min-width: 0;
     max-width: 900px;
+    box-sizing: border-box;
 
     padding: 3rem;
+}
+
+.course-detail > * {
+    min-width: 0;
+    max-width: 100%;
 }
 
 
 .course-detail__header {
     border-bottom: 1px solid #d7e3ec;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
 
     margin-bottom: 2rem;
 
@@ -366,7 +387,10 @@ tbody tr:hover {
 ================================== */
 
 .page-container {
+    width: 100%;
+    min-width: 0;
     max-width: 1280px;
+    box-sizing: border-box;
 
     margin: 0 auto;
 
@@ -377,6 +401,11 @@ tbody tr:hover {
     flex-direction: column;
 
     gap: 24px;
+}
+
+.page-container > * {
+    min-width: 0;
+    max-width: 100%;
 }
 
 
@@ -786,6 +815,10 @@ form a[href*="courses"].bg-gray-100:hover {
 ================================== */
 
 .floating-toolbar {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
     display: flex;
 
     align-items: center;
@@ -815,6 +848,7 @@ form a[href*="courses"].bg-gray-100:hover {
 
 .course-search {
     flex: 1;
+    min-width: 0;
 
     position: relative;
 }
@@ -839,6 +873,8 @@ form a[href*="courses"].bg-gray-100:hover {
 
 .course-search input {
     width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 
     padding: 10px 16px 10px 40px;
 
@@ -853,6 +889,8 @@ form a[href*="courses"].bg-gray-100:hover {
     color: #1e293b;
 
     font-size: 13px;
+
+    text-overflow: ellipsis;
 
     transition: 0.2s ease;
 }
@@ -886,6 +924,10 @@ form a[href*="courses"].bg-gray-100:hover {
     display: flex;
 
     align-items: center;
+
+    flex-wrap: wrap;
+
+    min-width: 0;
 
     gap: 12px;
 }
@@ -971,6 +1013,9 @@ form a[href*="courses"].bg-gray-100:hover {
 ================================== */
 
 .table-card {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     overflow: hidden;
 
     background: white;
@@ -996,6 +1041,8 @@ form a[href*="courses"].bg-gray-100:hover {
     align-items: center;
 
     justify-content: space-between;
+
+    flex-wrap: wrap;
 
     gap: 12px;
 
@@ -1757,8 +1804,9 @@ form a[href*="courses"].bg-gray-100:hover {
 
 @media (max-width: 640px) {
 
-    .course-detail {
-        padding: 1.5rem;
+    .course-detail,
+    .course-card {
+        padding: 1.25rem;
     }
 
     .course-detail__info {
@@ -1775,12 +1823,35 @@ form a[href*="courses"].bg-gray-100:hover {
         width: 100%;
     }
 
+    .floating-toolbar {
+        padding: 12px 14px;
+        gap: 10px;
+    }
+
+    .course-search {
+        width: 100%;
+    }
+
     .toolbar-actions {
         width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .status-filter {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .table-card {
+        padding: 16px;
+        border-radius: 20px;
     }
 
     .btn-primary {
         width: 100%;
+        justify-content: center;
+        box-sizing: border-box;
     }
 
     .info-card {

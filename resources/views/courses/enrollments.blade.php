@@ -24,9 +24,9 @@
             </div>
 
             @if($available->count() > 0)
-                <form action="{{ route(auth()->user()->role . '.courses.enrollments.store', $course) }}" method="POST" class="flex gap-3 items-end">
+                <form action="{{ route(auth()->user()->role . '.courses.enrollments.store', $course) }}" method="POST" class="flex flex-col sm:flex-row gap-3 sm:items-end">
                     @csrf
-                    <div class="flex-1">
+                    <div class="flex-1 min-w-0">
                         <label class="block text-sm font-semibold text-gray-700 mb-1">Pilih Mahasiswa</label>
                         <select name="user_id" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
                             <option value="">-- Pilih Mahasiswa --</option>
