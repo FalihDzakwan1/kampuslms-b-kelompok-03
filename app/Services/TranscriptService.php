@@ -143,11 +143,10 @@ class TranscriptService
             $cmds[] = '0.78 0.82 0.88 RG 0.6 w 36 '.($y - 20).' 523 22 re S';
             $cmds[] = $this->pdfText(42, $y - 12, 8.5, 'F2', 'No', [0.15, 0.2, 0.28]);
             $cmds[] = $this->pdfText(64, $y - 12, 8.5, 'F2', 'Kode', [0.15, 0.2, 0.28]);
-            $cmds[] = $this->pdfText(120, $y - 12, 8.5, 'F2', 'Mata Kuliah & Pengampu', [0.15, 0.2, 0.28]);
-            $cmds[] = $this->pdfText(312, $y - 12, 8.5, 'F2', 'SKS', [0.15, 0.2, 0.28]);
-            $cmds[] = $this->pdfText(346, $y - 12, 8.5, 'F2', 'Hadir Tugas', [0.15, 0.2, 0.28]);
-            $cmds[] = $this->pdfText(450, $y - 12, 8.5, 'F2', 'Rata-rata', [0.15, 0.2, 0.28]);
-            $cmds[] = $this->pdfText(515, $y - 12, 8.5, 'F2', 'Mutu', [0.15, 0.2, 0.28]);
+            $cmds[] = $this->pdfText(125, $y - 12, 8.5, 'F2', 'Mata Kuliah & Pengampu', [0.15, 0.2, 0.28]);
+            $cmds[] = $this->pdfText(380, $y - 12, 8.5, 'F2', 'SKS', [0.15, 0.2, 0.28]);
+            $cmds[] = $this->pdfText(435, $y - 12, 8.5, 'F2', 'Rata-rata', [0.15, 0.2, 0.28]);
+            $cmds[] = $this->pdfText(510, $y - 12, 8.5, 'F2', 'Mutu', [0.15, 0.2, 0.28]);
 
             return $y - 20;
         };
@@ -172,20 +171,15 @@ class TranscriptService
                 $commands[] = '0.86 0.89 0.93 RG 0.5 w 36 '.($y - $rowHeight).' 523 '.$rowHeight.' re S';
 
                 $course = $row['course'];
-                $attendanceLabel = $row['submitted_count'].'/'.$row['total_assignments'].' ('.$row['attendance_rate'].'%)';
-                if ($row['late_count'] > 0) {
-                    $attendanceLabel .= ' *'.$row['late_count'].' telat';
-                }
                 $avgLabel = $row['avg_score'] !== null ? number_format($row['avg_score'], 1) : '-';
 
                 $commands[] = $this->pdfText(43, $y - 12, 8.5, 'F1', (string) ($index + 1), [0.2, 0.24, 0.3]);
                 $commands[] = $this->pdfText(64, $y - 12, 8.5, 'F2', $this->truncate($course->code, 10), [0.1, 0.25, 0.5]);
-                $commands[] = $this->pdfText(120, $y - 11, 8.5, 'F2', $this->truncate($course->name, 33), [0.1, 0.14, 0.2]);
-                $commands[] = $this->pdfText(120, $y - 22, 7.5, 'F1', 'Dosen: '.$this->truncate($course->lecturer->name ?? '-', 30), [0.42, 0.47, 0.55]);
-                $commands[] = $this->pdfText(316, $y - 12, 8.5, 'F1', (string) ($course->sks ?? 0), [0.2, 0.24, 0.3]);
-                $commands[] = $this->pdfText(346, $y - 12, 8, 'F1', $this->truncate($attendanceLabel, 22), [0.2, 0.24, 0.3]);
-                $commands[] = $this->pdfText(458, $y - 12, 8.5, 'F2', $avgLabel, [0.1, 0.14, 0.2]);
-                $commands[] = $this->pdfText(522, $y - 12, 8.5, 'F2', $row['grade_letter'], [0.1, 0.14, 0.2]);
+                $commands[] = $this->pdfText(125, $y - 11, 8.5, 'F2', $this->truncate($course->name, 42), [0.1, 0.14, 0.2]);
+                $commands[] = $this->pdfText(125, $y - 22, 7.5, 'F1', 'Dosen: '.$this->truncate($course->lecturer->name ?? '-', 40), [0.42, 0.47, 0.55]);
+                $commands[] = $this->pdfText(384, $y - 12, 8.5, 'F1', (string) ($course->sks ?? 0), [0.2, 0.24, 0.3]);
+                $commands[] = $this->pdfText(443, $y - 12, 8.5, 'F2', $avgLabel, [0.1, 0.14, 0.2]);
+                $commands[] = $this->pdfText(517, $y - 12, 8.5, 'F2', $row['grade_letter'], [0.1, 0.14, 0.2]);
 
                 $y -= $rowHeight;
             }
