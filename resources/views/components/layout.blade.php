@@ -89,6 +89,15 @@
                             Mata Kuliah
                         </a>
 
+                        @if(auth()->user()->role === 'mahasiswa')
+                            <a
+                                href="{{ route('mahasiswa.transcript.index') }}"
+                                class="px-4 py-2 text-sm font-semibold {{ request()->routeIs('mahasiswa.transcript.*') ? 'text-white bg-white/10' : 'text-slate-300 hover:text-white hover:bg-white/10' }} rounded-lg transition"
+                            >
+                                Transkrip
+                            </a>
+                        @endif
+
                         <a
                             href="{{ route('tentang') }}"
                             class="px-4 py-2 text-sm font-medium {{ request()->routeIs('tentang') ? 'text-white bg-white/10' : 'text-slate-300 hover:text-white hover:bg-white/10' }} rounded-lg transition"

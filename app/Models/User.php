@@ -63,6 +63,12 @@ class User extends Authenticatable
         return $this->hasMany(Grade::class, 'graded_by');
     }
 
+    // Mahasiswa - riwayat permintaan ekspor transkrip PDF
+    public function transcripts()
+    {
+        return $this->hasMany(Transcript::class, 'user_id');
+    }
+
     protected static function booted(): void
     {
         // [ACCPT-PERF-CACHE] Pembersihan otomatis cache dashboard saat data pengguna berubah

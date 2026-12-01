@@ -7,9 +7,14 @@
                 <h1 class="text-2xl font-bold text-gray-800 mt-1">Riwayat Pengumpulan Tugas</h1>
                 <p class="text-gray-500 text-sm mt-1">Daftar seluruh tugas yang telah Anda kumpulkan beserta status penilaiannya.</p>
             </div>
-            <a href="{{ route('mahasiswa.courses.index') }}" class="btn-secondary text-xs px-4 py-2">
-                ← Kembali ke Daftar Kelas
-            </a>
+            <div class="flex items-center gap-2 flex-wrap">
+                <a href="{{ route('mahasiswa.transcript.index') }}" class="btn-primary text-xs px-4 py-2">
+                    📄 Transkrip Nilai PDF
+                </a>
+                <a href="{{ route('mahasiswa.courses.index') }}" class="btn-secondary text-xs px-4 py-2">
+                    ← Kembali ke Daftar Kelas
+                </a>
+            </div>
         </div>
 
         {{-- Card Statistik Rekap Nilai (No. 7) --}}
