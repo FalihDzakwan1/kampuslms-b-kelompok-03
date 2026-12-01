@@ -22,6 +22,33 @@ class TranscriptTest extends TestCase
         $this->withoutVite();
     }
 
+    private function createAssignment(Course $course, array $attrs = []): Assignment
+    {
+        return Assignment::create(array_merge([
+            'course_id' => $course->id,
+            'created_by' => $course->lecturer_id,
+            'title' => 'Tugas Kuliah',
+            'instructions' => 'Kerjakan sesuai instruksi.',
+            'due_at' => now()->addDays(3),
+            'max_score' => 100,
+            'allow_late' => true,
+            'status' => 'published',
+        ], $attrs));
+    }
+
+    private function createSubmission(Assignment $assignment, User $student, bool $isLate = false): Submission
+    {
+        return Submission::create([
+            'assignment_id' => $assignment->id,
+            'user_id' => $student->id,
+            'file_path' => "submissions/{$assignment->id}/uji_{$student->id}.pdf",
+            'original_name' => 'tugas.pdf',
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => $isLate,
+        ]);
+    }
+
     public function test_mahasiswa_dapat_melihat_halaman_transkrip_dan_rekap_kehadiran_tugas(): void
     {
         $dosen = User::factory()->create(['role' => 'dosen']);
@@ -35,28 +62,13 @@ class TranscriptTest extends TestCase
         ]);
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
 
-        $assignmentOnTime = Assignment::factory()->for($course)->create([
-            'created_by' => $dosen->id,
-            'status' => 'published',
-        ]);
-        $assignmentLate = Assignment::factory()->for($course)->create([
-            'created_by' => $dosen->id,
-            'status' => 'published',
-        ]);
+        $assignmentOnTime = $this->createAssignment($course, ['title' => 'Tugas 1']);
+        $assignmentLate = $this->createAssignment($course, ['title' => 'Tugas 2']);
         // Tugas ke-3 belum dikumpulkan untuk memastikan persentase kehadiran dihitung akurat (2/3 = 66.7%)
-        Assignment::factory()->for($course)->create([
-            'created_by' => $dosen->id,
-            'status' => 'published',
-        ]);
+        $this->createAssignment($course, ['title' => 'Tugas 3']);
 
-        $sub1 = Submission::factory()->for($assignmentOnTime)->create([
-            'user_id' => $student->id,
-            'is_late' => false,
-        ]);
-        $sub2 = Submission::factory()->for($assignmentLate)->create([
-            'user_id' => $student->id,
-            'is_late' => true,
-        ]);
+        $sub1 = $this->createSubmission($assignmentOnTime, $student, false);
+        $sub2 = $this->createSubmission($assignmentLate, $student, true);
 
         Grade::create([
             'submission_id' => $sub1->id,
@@ -104,14 +116,8 @@ class TranscriptTest extends TestCase
         ]);
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
 
-        $assignment = Assignment::factory()->for($course)->create([
-            'created_by' => $dosen->id,
-            'status' => 'published',
-        ]);
-        $submission = Submission::factory()->for($assignment)->create([
-            'user_id' => $student->id,
-            'is_late' => false,
-        ]);
+        $assignment = $this->createAssignment($course);
+        $submission = $this->createSubmission($assignment, $student, false);
         Grade::create([
             'submission_id' => $submission->id,
             'graded_by' => $dosen->id,
