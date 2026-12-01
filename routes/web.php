@@ -9,6 +9,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\TentangController;
+use App\Http\Controllers\TranscriptController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -93,6 +94,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('materials/{material}/preview', [MaterialController::class, 'preview'])->name('materials.preview');
     Route::get('submissions/{submission}/download', [SubmissionController::class, 'download'])->name('submissions.download');
     Route::get('submissions/{submission}/preview', [SubmissionController::class, 'preview'])->name('submissions.preview');
+    Route::get('transcripts/{transcript}/download', [TranscriptController::class, 'download'])->name('transcripts.download');
 
     /*
     |--------------------------------------------------------------------------
@@ -242,6 +244,9 @@ Route::middleware(['auth'])->group(function () {
                     'show',
                     'destroy',
                 ]);
+
+            Route::get('transcript', [TranscriptController::class, 'index'])->name('transcript.index');
+            Route::post('transcript/export', [TranscriptController::class, 'export'])->name('transcript.export');
 
         });
 

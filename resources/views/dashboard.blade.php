@@ -78,7 +78,7 @@
             </section>
         @endif
 
-        <div class="grid grid-cols-1 {{ auth()->check() && auth()->user()->role === 'admin' ? 'md:grid-cols-2 max-w-4xl mx-auto' : 'md:grid-cols-3' }} gap-6 mt-8">
+        <div class="grid grid-cols-1 {{ auth()->check() && auth()->user()->role === 'admin' ? 'md:grid-cols-2 max-w-4xl mx-auto' : (auth()->check() && auth()->user()->role === 'mahasiswa' ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3') }} gap-6 mt-8">
             @auth
                 @if(auth()->user()->role === 'admin')
                     <div class="course-card flex flex-col items-center text-center">
@@ -137,6 +137,13 @@
                         <h3 class="text-xl font-bold text-gray-800">Materi Perkuliahan</h3>
                         <p class="text-sm text-gray-600 mt-2">Unduh modul, slide presentasi, dan materi dari dosen.</p>
                         <a href="{{ route('mahasiswa.courses.index') }}" class="mt-4 btn-secondary w-full text-center">Akses Materi</a>
+                    </div>
+
+                    <div class="course-card flex flex-col items-center text-center">
+                        <div class="text-4xl mb-4">📄</div>
+                        <h3 class="text-xl font-bold text-gray-800">Transkrip Nilai (PDF)</h3>
+                        <p class="text-sm text-gray-600 mt-2">Lihat rekap kehadiran tugas, nilai kumulatif, dan unduh PDF.</p>
+                        <a href="{{ route('mahasiswa.transcript.index') }}" class="mt-4 btn-primary w-full text-center">Buka Transkrip</a>
                     </div>
                 @endif
             @else
